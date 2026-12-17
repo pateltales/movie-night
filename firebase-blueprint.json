@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "Event": {
+      "title": "Movie Night Event",
+      "description": "A shared movie-night session created by a host.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Event display title",
+          "maxLength": 80
+        },
+        "voters": {
+          "type": "number",
+          "description": "Expected number of people participating (2 to 30)"
+        },
+        "perHead": {
+          "type": "number",
+          "description": "Maximum movie recommendations per person (1 to 10)"
+        },
+        "votesPerHead": {
+          "type": "number",
+          "description": "Maximum votes per person during voting phase (1 to 8)"
+        },
+        "adminId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the session host",
+          "maxLength": 128
+        },
+        "adminName": {
+          "type": "string",
+          "description": "Display name of the session host",
+          "maxLength": 60
+        },
+        "phase": {
+          "type": "string",
+          "description": "Current session phase: collect, vote, or done"
+        },
+        "winner": {
+          "type": "object",
+          "description": "Selected winning movie payload or null"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Creation timestamp in milliseconds"
+        }
+      },
+      "required": [
+        "name",
+        "voters",
+        "perHead",
+        "votesPerHead",
+        "adminId",
+        "adminName",
+        "phase",
+        "winner",
+        "createdAt"
+      ]
+    },
+    "Recommendation": {
+      "title": "Movie Recommendation",
+      "description": "A film recommended by a participant in an event, keyed by {uid}_{slot}.",
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": "number",
+          "description": "Zero-based per-user recommendation slot index (0 to perHead - 1)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Movie title",
+          "maxLength": 120
+        },
+        "year": {
+          "type": "number",
+          "description": "Four-digit release year or null"
+        },
+        "director": {
+          "type": "string",
+          "description": "Director name(s)",
+          "maxLength": 100
+        },
+        "genre": {
+          "type": "string",
+          "description": "Comma-separated genre list",
+          "maxLength": 80
+        },
+        "imdb": {
+          "type": "number",
+          "description": "IMDb score (0 to 10) or null"
+        },
+        "rt": {
+          "type": "number",
+          "description": "Rotten Tomatoes percentage (0 to 100) or null"
+        },
+        "posterUrl": {
+          "type": "string",
+          "description": "Optional HTTPS movie poster URL",
+          "maxLength": 500
+        },
+        "colors": {
+          "type": "array",
+          "description": "Up to three hex colors (#RRGGBB) for custom poster fallback"
+        },
+        "by": {
+          "type": "string",
+          "description": "Participant display name entered on ticket stub",
+          "maxLength": 40
+        },
+        "byId": {
+          "type": "string",
+          "description": "Firebase Auth UID of recommender",
+          "maxLength": 128
+        },
+        "at": {
+          "type": "number",
+          "description": "Creation timestamp in milliseconds"
+        }
+      },
+      "required": [
+        "slot",
+        "title",
+        "year",
+        "director",
+        "genre",
+        "imdb",
+        "rt",
+        "posterUrl",
+        "colors",
+        "by",
+        "byId",
+        "at"
+      ]
+    },
+    "Vote": {
+      "title": "Participant Vote Ballot",
+      "description": "A participant's selected movie IDs for an event vote.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Participant display name",
+          "maxLength": 40
+        },
+        "byId": {
+          "type": "string",
+          "description": "Firebase Auth UID of voter (matches document ID)",
+          "maxLength": 128
+        },
+        "picks": {
+          "type": "array",
+          "description": "Unique list of recommended movie document IDs"
+        },
+        "at": {
+          "type": "number",
+          "description": "Last updated timestamp in milliseconds"
+        }
+      },
+      "required": ["name", "byId", "picks", "at"]
+    }
+  },
+  "firestore": {
+    "/events/{eventId}": {
+      "schema": "Event",
+      "description": "Shared movie-night sessions keyed by short invite ID"
+    },
+    "/events/{eventId}/recs/{recId}": {
+      "schema": "Recommendation",
+      "description": "Movie recommendations submitted to a session"
+    },
+    "/events/{eventId}/votes/{voterUid}": {
+      "schema": "Vote",
+      "description": "Per-user voting ballots keyed by Firebase Auth UID"
+    }
+  }
+}

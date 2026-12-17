@@ -1,0 +1,5 @@
+node_modules/
+.env
+.env.*
+public/app.bundle.js
+.DS_Store

@@ -1,0 +1,212 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection events/{eventId} (ID: 8..32 lowercase alphanumeric invite ID) ->
+//     fields: name (string, 1..80), voters (int, 2..30), perHead (int, 1..10),
+//     votesPerHead (int, 1..8), adminId (string, immutable, == auth.uid),
+//     adminName (string, 1..60), phase ('collect'|'vote'|'done'),
+//     winner (null or validated winner map referencing an existing rec), createdAt (int, immutable)
+//   Subcollection events/{eventId}/recs/{recId} (ID: {auth.uid}_{slot}, 0 <= slot < event.perHead) ->
+//     fields: slot (int, 0..9), title (string, 1..120), year (null or int 1888..2100),
+//     director (string, 0..100), genre (string, 0..80),
+//     imdb (null or number 0..10), rt (null or number 0..100),
+//     posterUrl ('' or https URL <= 500), colors (list <= 3 hex #RRGGBB strings),
+//     by (string, 1..40), byId (string, immutable, == auth.uid), at (int)
+//   Subcollection events/{eventId}/votes/{voterUid} (ID: == auth.uid) ->
+//     fields: name (string, 1..40), byId (string, immutable, == auth.uid),
+//     picks (unique list of existing rec IDs, size <= event.votesPerHead <= 8), at (int)
+//
+// Access Matrix:
+//   events/{eventId}:
+//     get: any authenticated user with the shared eventId link
+//     list: authenticated host only (resource.data.adminId == request.auth.uid)
+//     create: authenticated user (eventId ^[a-z0-9]{8,32}$, adminId == auth.uid, phase == 'collect', winner == null)
+//     update: host only (resource.data.adminId == auth.uid, adminId/createdAt immutable, valid winner & phase transition)
+//     delete: host only (resource.data.adminId == auth.uid)
+//   events/{eventId}/recs/{recId}:
+//     get, list: authenticated user when parent event exists
+//     create: authenticated user while event.phase == 'collect' (recId == uid + '_' + slot, 0 <= slot < event.perHead)
+//     update: denied (picks are immutable; delete and re-add to swap)
+//     delete: recommender (byId == auth.uid) or event host while event.phase == 'collect'
+//   events/{eventId}/votes/{voterUid}:
+//     get, list: authenticated user when parent event exists
+//     create, update: authenticated voter (voterUid == auth.uid, byId == auth.uid) while event.phase == 'vote'
+//     delete: voter (voterUid == auth.uid) while event.phase == 'vote', or event host (for reset/cancel vote)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string && url.size() <= 500 && url.matches("^https://.*");
+    }
+
+    function isValidHexColor(c) {
+      return c is string && c.size() == 7 && c.matches("^#[0-9a-fA-F]{6}$");
+    }
+
+    function isValidColors(colors) {
+      return colors is list
+        && colors.size() <= 3
+        && (colors.size() < 1 || isValidHexColor(colors[0]))
+        && (colors.size() < 2 || isValidHexColor(colors[1]))
+        && (colors.size() < 3 || isValidHexColor(colors[2]));
+    }
+
+    function eventPath(eventId) {
+      return /databases/$(database)/documents/events/$(eventId);
+    }
+
+    function recPath(eventId, recId) {
+      return /databases/$(database)/documents/events/$(eventId)/recs/$(recId);
+    }
+
+    function eventExists(eventId) {
+      return exists(eventPath(eventId));
+    }
+
+    function getEvent(eventId) {
+      return get(eventPath(eventId));
+    }
+
+    function isValidRecRef(eventId, id) {
+      return id is string && id.size() >= 3 && id.size() <= 140 && exists(recPath(eventId, id));
+    }
+
+    function isValidPicks(eventId, picks, maxVotes) {
+      return picks is list
+        && picks.size() <= 8
+        && picks.size() <= maxVotes
+        && picks.toSet().size() == picks.size()
+        && (picks.size() < 1 || isValidRecRef(eventId, picks[0]))
+        && (picks.size() < 2 || isValidRecRef(eventId, picks[1]))
+        && (picks.size() < 3 || isValidRecRef(eventId, picks[2]))
+        && (picks.size() < 4 || isValidRecRef(eventId, picks[3]))
+        && (picks.size() < 5 || isValidRecRef(eventId, picks[4]))
+        && (picks.size() < 6 || isValidRecRef(eventId, picks[5]))
+        && (picks.size() < 7 || isValidRecRef(eventId, picks[6]))
+        && (picks.size() < 8 || isValidRecRef(eventId, picks[7]));
+    }
+
+    function isValidWinner(w) {
+      return w is map
+        && w.keys().hasAll(['id', 'title', 'year', 'director', 'genre', 'imdb', 'rt', 'posterUrl', 'colors', 'by', 'method', 'tie', 'at'])
+        && w.keys().hasOnly(['id', 'title', 'year', 'director', 'genre', 'imdb', 'rt', 'posterUrl', 'colors', 'by', 'method', 'tie', 'at'])
+        && w.id is string && w.id.size() >= 3 && w.id.size() <= 140
+        && w.title is string && w.title.size() >= 1 && w.title.size() <= 120
+        && (w.year == null || (w.year is int && w.year >= 1888 && w.year <= 2100))
+        && w.director is string && w.director.size() <= 100
+        && w.genre is string && w.genre.size() <= 80
+        && (w.imdb == null || (w.imdb is number && w.imdb >= 0 && w.imdb <= 10))
+        && (w.rt == null || (w.rt is number && w.rt >= 0 && w.rt <= 100))
+        && (w.posterUrl == '' || isValidHttpsUrl(w.posterUrl))
+        && isValidColors(w.colors)
+        && w.by is string && w.by.size() >= 1 && w.by.size() <= 40
+        && w.method in ['random', 'vote']
+        && w.tie is bool
+        && w.at is int && w.at > 0;
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasAll(['name', 'voters', 'perHead', 'votesPerHead', 'adminId', 'adminName', 'phase', 'winner', 'createdAt'])
+        && data.keys().hasOnly(['name', 'voters', 'perHead', 'votesPerHead', 'adminId', 'adminName', 'phase', 'winner', 'createdAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.voters is int && data.voters >= 2 && data.voters <= 30
+        && data.perHead is int && data.perHead >= 1 && data.perHead <= 10
+        && data.votesPerHead is int && data.votesPerHead >= 1 && data.votesPerHead <= 8
+        && data.adminId is string && data.adminId.size() >= 1 && data.adminId.size() <= 128
+        && data.adminName is string && data.adminName.size() >= 1 && data.adminName.size() <= 60
+        && data.phase in ['collect', 'vote', 'done']
+        && ((data.phase == 'done' && isValidWinner(data.winner)) || (data.phase != 'done' && data.winner == null))
+        && data.createdAt is int && data.createdAt > 0;
+    }
+
+    function isValidRec(data) {
+      return data.keys().hasAll(['slot', 'title', 'year', 'director', 'genre', 'imdb', 'rt', 'posterUrl', 'colors', 'by', 'byId', 'at'])
+        && data.keys().hasOnly(['slot', 'title', 'year', 'director', 'genre', 'imdb', 'rt', 'posterUrl', 'colors', 'by', 'byId', 'at'])
+        && data.slot is int && data.slot >= 0 && data.slot <= 9
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && (data.year == null || (data.year is int && data.year >= 1888 && data.year <= 2100))
+        && data.director is string && data.director.size() <= 100
+        && data.genre is string && data.genre.size() <= 80
+        && (data.imdb == null || (data.imdb is number && data.imdb >= 0 && data.imdb <= 10))
+        && (data.rt == null || (data.rt is number && data.rt >= 0 && data.rt <= 100))
+        && (data.posterUrl == '' || isValidHttpsUrl(data.posterUrl))
+        && isValidColors(data.colors)
+        && data.by is string && data.by.size() >= 1 && data.by.size() <= 40
+        && data.byId is string && data.byId.size() >= 1 && data.byId.size() <= 128
+        && data.at is int && data.at > 0;
+    }
+
+    function isValidVote(eventId, data, maxVotes) {
+      return data.keys().hasAll(['name', 'byId', 'picks', 'at'])
+        && data.keys().hasOnly(['name', 'byId', 'picks', 'at'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 40
+        && data.byId is string && data.byId.size() >= 1 && data.byId.size() <= 128
+        && isValidPicks(eventId, data.picks, maxVotes)
+        && data.at is int && data.at > 0;
+    }
+
+    match /events/{eventId} {
+      allow get: if isAuthenticated();
+      allow list: if isAuthenticated() && resource.data.adminId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && eventId.matches("^[a-z0-9]{8,32}$")
+        && request.resource.data.adminId == request.auth.uid
+        && request.resource.data.phase == 'collect'
+        && request.resource.data.winner == null
+        && isValidEvent(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.adminId == request.auth.uid
+        && areImmutableFieldsUnchanged(['adminId', 'createdAt'])
+        && isValidEvent(request.resource.data)
+        && (request.resource.data.phase != 'done'
+          || (exists(recPath(eventId, request.resource.data.winner.id))
+            && (request.resource.data.winner.method != 'vote' || resource.data.phase == 'vote')));
+      allow delete: if isAuthenticated()
+        && resource.data.adminId == request.auth.uid;
+
+      match /recs/{recId} {
+        allow get, list: if isAuthenticated() && eventExists(eventId);
+        allow create: if isAuthenticated()
+          && eventExists(eventId)
+          && getEvent(eventId).data.phase == 'collect'
+          && request.resource.data.byId == request.auth.uid
+          && isValidRec(request.resource.data)
+          && request.resource.data.slot < getEvent(eventId).data.perHead
+          && recId == request.auth.uid + '_' + string(request.resource.data.slot);
+        allow update: if false;
+        allow delete: if isAuthenticated()
+          && eventExists(eventId)
+          && getEvent(eventId).data.phase == 'collect'
+          && (resource.data.byId == request.auth.uid || getEvent(eventId).data.adminId == request.auth.uid);
+      }
+
+      match /votes/{voterUid} {
+        allow get, list: if isAuthenticated() && eventExists(eventId);
+        allow create: if isAuthenticated()
+          && voterUid == request.auth.uid
+          && request.resource.data.byId == request.auth.uid
+          && eventExists(eventId)
+          && getEvent(eventId).data.phase == 'vote'
+          && isValidVote(eventId, request.resource.data, getEvent(eventId).data.votesPerHead);
+        allow update: if isAuthenticated()
+          && voterUid == request.auth.uid
+          && areImmutableFieldsUnchanged(['byId'])
+          && eventExists(eventId)
+          && getEvent(eventId).data.phase == 'vote'
+          && isValidVote(eventId, request.resource.data, getEvent(eventId).data.votesPerHead);
+        allow delete: if isAuthenticated()
+          && eventExists(eventId)
+          && ((voterUid == request.auth.uid && getEvent(eventId).data.phase == 'vote')
+            || getEvent(eventId).data.adminId == request.auth.uid);
+      }
+    }
+  }
+}
