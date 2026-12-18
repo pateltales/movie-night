@@ -554,7 +554,8 @@ a { color: inherit; }
   padding: 10px 12px 10px 16px;
 }
 .invite-lbl { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-hi); }
-.invite code { flex: 1 1 220px; color: #fff; font-family: var(--font-mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: all; }
+.invite code { flex: 1 1 240px; color: #fff; font-family: var(--font-mono); font-size: 13px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; word-break: break-all; user-select: all; }
+.invite-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 /* ---------- Winner Spotlight Stage & 35mm Filmstrip ---------- */
 .stage-band {
@@ -975,7 +976,10 @@ footer p { margin: 0; max-width: 78ch; }
       <div class="invite" id="invite" hidden>
         <span class="invite-lbl">Share link</span>
         <code id="invLink"></code>
-        <button class="btn yel sm-btn" id="copyBtn" type="button">Copy link</button>
+        <div class="invite-acts">
+          <button class="btn yel sm-btn" id="copyBtn" type="button">Copy link</button>
+          <button class="btn ghost sm-btn" id="shareBtn" type="button" hidden>Share</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1013,7 +1017,7 @@ footer p { margin: 0; max-width: 78ch; }
       <div class="pick-col">
         <h2 id="pickH">Find a movie to recommend</h2>
         <form class="srch" id="sf" role="search">
-          <input class="in" id="q" placeholder="Search by title, e.g. Arrival, Parasite, Knives Out" autocomplete="off" aria-label="Movie title">
+          <input class="in" id="q" placeholder="Search any movie, e.g. Ramayana, Inception, Knives Out" autocomplete="off" aria-label="Movie title">
           <button class="btn" type="submit" id="sBtn">Search</button>
         </form>
         <div class="sm mut srch-status" id="sMsg" role="status">Type a title and tap the right poster to pin it to the wall.</div>
@@ -1066,6 +1070,6 @@ footer p { margin: 0; max-width: 78ch; }
   </div>
 </footer>
 
-<script type="module" src="/app.bundle.js"></script>
+<script type="module" src="./app.bundle.js"></script>
 </body>
 </html>

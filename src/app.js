@@ -254,9 +254,16 @@ function renderMine() {
   $('#mine').hidden = !myEvents.length;
   $('#mineList').innerHTML = myEvents
     .slice(0, 10)
-    .map(m => `<a class="mine-stub" href="#ev-${esc(m.id)}"><span>${esc(m.name)}</span><span class="arr" aria-hidden="true">→</span></a>`)
+    .map(m => `<a class="mine-stub" href="?e=${esc(m.id)}" data-ev="${esc(m.id)}"><span>${esc(m.name)}</span><span class="arr" aria-hidden="true">→</span></a>`)
     .join('');
 }
+
+$('#mineList').addEventListener('click', e => {
+  const a = e.target.closest('[data-ev]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  goEvent(a.dataset.ev);
+});
 
 $('#cf').onsubmit = async e => {
   e.preventDefault();
@@ -290,7 +297,9 @@ $('#cf').onsubmit = async e => {
 
   try {
     await setDoc(doc(db, 'events', id), payload);
-    location.hash = 'ev-' + id;
+    $('#eName').value = '';
+    pv();
+    goEvent(id);
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, `events/${id}`);
     $('#cMsg').textContent = 'Could not create the session. Please try again.';
@@ -310,7 +319,7 @@ const people = () => {
   }
   return [...m.values()];
 };
-const linkFor = () => `${window.location.origin}/#ev-${evId}`;
+const linkFor = () => `${window.location.origin}${window.location.pathname}?e=${evId}`;
 
 function stopEventListeners() {
   unsubs.forEach(u => { try { u(); } catch {} });
@@ -692,6 +701,11 @@ async function addMovie(m) {
 }
 
 /* ---------- Live Movie Search ---------- */
+const CLOUD_RUN_API = 'https://movie-night-picker-292562535961.us-east1.run.app';
+const SEARCH_API = (location.hostname === 'movies.pateltales.com' || location.hostname === 'movie.pateltales.com' || location.hostname.endsWith('.github.io'))
+  ? `${CLOUD_RUN_API}/api/movies/search`
+  : '/api/movies/search';
+
 let ctrl, deb;
 async function search(q) {
   q = q.trim();
@@ -702,7 +716,7 @@ async function search(q) {
   const my = ctrl;
   $('#sMsg').innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Searching for “${esc(q)}”…</span>`;
   try {
-    const resp = await fetch(`/api/movies/search?q=${encodeURIComponent(q)}`, { signal: my.signal });
+    const resp = await fetch(`${SEARCH_API}?q=${encodeURIComponent(q)}`, { signal: my.signal });
     if (!resp.ok) throw new Error('Search unavailable');
     const data = await resp.json();
     if (my !== ctrl) return;
@@ -732,7 +746,7 @@ $('#sf').onsubmit = e => { e.preventDefault(); clearTimeout(deb); search($('#q')
 $('#q').addEventListener('input', () => {
   clearTimeout(deb);
   const v = $('#q').value;
-  if (v.trim().length >= 3) deb = setTimeout(() => search(v), 320);
+  if (v.trim().length >= 2) deb = setTimeout(() => search(v), 260);
 });
 $('#results').addEventListener('click', e => {
   const b = e.target.closest('[data-i]');
@@ -864,11 +878,53 @@ $('#copyBtn').onclick = async () => {
   }
 };
 
-/* ---------- Routing ---------- */
+if (typeof navigator.share === 'function') {
+  $('#shareBtn').hidden = false;
+  $('#shareBtn').onclick = async () => {
+    try {
+      await navigator.share({
+        title: ev ? ev.name : 'Movie Night Picker',
+        text: ev ? `Add your movie picks for ${ev.name}!` : 'Join our Movie Night!',
+        url: linkFor()
+      });
+    } catch {}
+  };
+}
+
+/* ---------- Routing (?e=<id> primary, #ev-<id> backwards compatible) ---------- */
+function readRouteEventId() {
+  const qid = new URLSearchParams(window.location.search).get('e');
+  if (qid && /^[a-z0-9]{8,32}$/.test(qid)) return qid;
+  const hm = location.hash.match(/^#ev-([a-z0-9]{8,32})$/);
+  return hm ? hm[1] : null;
+}
+
+function goEvent(id) {
+  const url = `${window.location.pathname}?e=${id}`;
+  history.pushState({ evId: id }, '', url);
+  route();
+}
+
+function goHome() {
+  history.pushState({}, '', window.location.pathname);
+  route();
+}
+
+['#homeLink', '#newEvLink'].forEach(sel => {
+  const el = $(sel);
+  if (el) {
+    el.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      goHome();
+    });
+  }
+});
+
 function route() {
-  const m = location.hash.match(/^#ev-([a-z0-9]{8,32})$/);
-  if (m) {
-    if (m[1] !== evId) openEvent(m[1]);
+  const id = readRouteEventId();
+  if (id) {
+    if (id !== evId) openEvent(id);
   } else {
     stopEventListeners();
     evId = null;
@@ -878,6 +934,7 @@ function route() {
     renderMine();
   }
 }
+window.addEventListener('popstate', route);
 window.addEventListener('hashchange', route);
 pv();
 route();

@@ -19,5 +19,7 @@ node_modules/protobufjs/
 /firebase-blueprint.json
 /.firebaserc
 /index.html
+/app.bundle.js
+/CNAME
 /src/
 /bun.lock

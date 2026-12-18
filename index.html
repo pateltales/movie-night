@@ -5,54 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Movie Night Picker — Pick Tonight's Feature Together</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b81422'/%3E%3Crect x='5' y='7' width='22' height='18' rx='2.5' fill='none' stroke='%23ffd96b' stroke-width='2.2'/%3E%3Cpath d='M10 7v18M22 7v18M5 13h5M5 19h5M22 13h5M22 19h5' stroke='%23ffd96b' stroke-width='2'/%3E%3C/svg%3E">
-<meta name="description" content="Plan a movie night everyone picks together. Create an event, share a link, collect film recommendations with poster cards and ratings, then draw a winner or vote.">
-<meta name="claude:search" content="A shared movie-night picker. A host names the event, sets how many people vote and how many films each person suggests, then shares a link. Friends type their name, search a film to see a poster card with its year, and add it to the shared board, with its genre, IMDb rating and Rotten Tomatoes score. The host then draws a random winner on a spinning reel or opens a vote. Styled like a cinema marquee with ticket stubs and poster cards.">
+<meta name="description" content="Plan a movie night everyone picks together. Start a session, share the link with friends, collect movie recommendations, then vote or draw a winner live.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script>
-/* Apply saved theme before paint to prevent flash */
 (function(){try{var t=localStorage.getItem('mn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
 <style>
-/* ==========================================================================
-   ELEVATED CINEMA LOBBY DESIGN SYSTEM
-   Warm theater crimson, aged brass & marquee gold, ivory parchment / velvet
-   obsidian grounds, tactile ticket stubs, and collectible typographic posters.
-   ========================================================================== */
 :root {
   color-scheme: light dark;
-  --bg:        light-dark(#faf5ee, #110a0b);
-  --surface:   light-dark(#f2e9de, #191012);
-  --elev:      light-dark(#fffdf9, #221618);
-  --ink:       light-dark(#1e1012, #f5ebe7);
-  --mut:       light-dark(#6c5759, #a99395);
-  --line:      light-dark(#e3d6c8, #332225);
+  --bg:          light-dark(#faf5ee, #110a0b);
+  --surface:     light-dark(#f2e9de, #191012);
+  --elev:        light-dark(#fffdf9, #221618);
+  --ink:         light-dark(#1e1012, #f5ebe7);
+  --mut:         light-dark(#6c5759, #a99395);
+  --line:        light-dark(#e3d6c8, #332225);
   --line-strong: light-dark(#cdbba8, #4b3337);
 
-  --red:       light-dark(#b81422, #de3240);
-  --red-h:     light-dark(#9a0e1b, #ec4653);
-  --red-soft:  light-dark(#f9e5e7, #331317);
-  --ok-ink:    light-dark(#9f101d, #ff9aa2);
-  --ok-border: light-dark(#c61d2b, #e8626e);
-  --ok-bg:     light-dark(#fdf1f2, #2d1418);
+  --red:         light-dark(#b81422, #de3240);
+  --red-h:       light-dark(#9a0e1b, #ec4653);
+  --red-soft:    light-dark(#f9e5e7, #331317);
+  --ok-ink:      light-dark(#9f101d, #ff9aa2);
+  --ok-border:   light-dark(#c61d2b, #e8626e);
+  --ok-bg:       light-dark(#fdf1f2, #2d1418);
 
-  --velvet-top: #740d18;
-  --velvet-mid: #470810;
-  --velvet-bot: #220508;
+  --velvet-top:  #740d18;
+  --velvet-mid:  #470810;
+  --velvet-bot:  #220508;
 
-  --gold:      #f4bc33;
-  --gold-hi:   #ffd96b;
-  --gold-lo:   #d89712;
-  --gold-ink:  #1e1012;
+  --gold:        #f4bc33;
+  --gold-hi:     #ffd96b;
+  --gold-lo:     #d89712;
+  --gold-ink:    #1e1012;
 
-  --booth-bg:  #190d0f;
-  --booth-ink: #f7eee9;
-  --booth-mut: #c9b2b4;
+  --booth-ink:   #f7eee9;
+  --booth-mut:   #c9b2b4;
 
-  --shadow-sm: 0 2px 8px -2px rgba(24, 6, 8, 0.14);
-  --shadow-md: 0 14px 32px -12px rgba(24, 6, 8, 0.28);
-  --shadow-lg: 0 28px 64px -20px rgba(10, 2, 3, 0.58);
+  --shadow-sm:   0 2px 8px -2px rgba(24, 6, 8, 0.14);
+  --shadow-md:   0 14px 32px -12px rgba(24, 6, 8, 0.28);
+  --shadow-lg:   0 28px 64px -20px rgba(10, 2, 3, 0.58);
 
   --r-sm: 8px;
   --r-md: 12px;
@@ -66,7 +58,6 @@
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
@@ -78,7 +69,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle organic grain texture on hero/dark surfaces */
 .grain::before {
   content: "";
   position: absolute;
@@ -89,16 +79,8 @@ body {
   mix-blend-mode: overlay;
 }
 
-.band {
-  position: relative;
-  padding: clamp(28px, 4.5vw, 56px) max(5vw, 18px);
-}
-.wrap {
-  position: relative;
-  z-index: 1;
-  max-width: 1200px;
-  margin: 0 auto;
-}
+.band { position: relative; padding: clamp(28px, 4.5vw, 56px) max(5vw, 18px); }
+.wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
 
 h1, h2, h3, .sign {
   font-family: var(--font-display);
@@ -116,11 +98,7 @@ h2 { font-size: clamp(25px, 3vw, 34px); }
 button, input, select { font: inherit; }
 input { font-size: 16px; }
 a { color: inherit; }
-
-:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 2px;
-}
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -159,44 +137,15 @@ a { color: inherit; }
   background: linear-gradient(180deg, #ffe185, #f8c644);
   box-shadow: 0 8px 18px -4px rgba(20, 10, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
-
-.btn.alt {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--line-strong);
-  box-shadow: none;
-}
-.btn.alt:hover:not(:disabled) {
-  background: var(--surface);
-  border-color: var(--ink);
-  box-shadow: none;
-}
-
-.btn.ghost {
-  background: rgba(255,255,255,0.1);
-  color: #fff;
-  border-color: rgba(255,255,255,0.2);
-  box-shadow: none;
-}
-.btn.ghost:hover:not(:disabled) {
-  background: rgba(255,255,255,0.18);
-  border-color: rgba(255,255,255,0.38);
-}
-
-.btn.sm-btn {
-  min-height: 36px;
-  padding: 6px 14px;
-  font-size: 13.5px;
-  border-radius: var(--r-sm);
-}
+.btn.alt { background: transparent; color: var(--ink); border-color: var(--line-strong); box-shadow: none; }
+.btn.alt:hover:not(:disabled) { background: var(--surface); border-color: var(--ink); box-shadow: none; }
+.btn.ghost { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.22); box-shadow: none; }
+.btn.ghost:hover:not(:disabled) { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.42); }
+.btn.sm-btn { min-height: 36px; padding: 6px 14px; font-size: 13.5px; border-radius: var(--r-sm); }
 
 /* ---------- Form Fields ---------- */
 .field { display: grid; gap: 7px; }
-.field label {
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.02em;
-}
+.field label { font-weight: 700; font-size: 14px; letter-spacing: 0.02em; }
 .in {
   min-height: 48px;
   padding: 11px 15px;
@@ -208,11 +157,7 @@ a { color: inherit; }
   transition: border-color 0.16s, box-shadow 0.16s;
 }
 .in::placeholder { color: var(--mut); opacity: 0.78; }
-.in:focus {
-  outline: none;
-  border-color: var(--gold-lo);
-  box-shadow: 0 0 0 3px rgba(244, 188, 51, 0.25);
-}
+.in:focus { outline: none; border-color: var(--gold-lo); box-shadow: 0 0 0 3px rgba(244, 188, 51, 0.25); }
 
 .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .step {
@@ -257,9 +202,7 @@ a { color: inherit; }
 .step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .step input:focus { outline: none; }
 
-/* ==========================================================================
-   HEADER (BOX OFFICE BAR)
-   ========================================================================== */
+/* ---------- Header ---------- */
 .top {
   position: sticky;
   top: 0;
@@ -275,7 +218,7 @@ a { color: inherit; }
   padding: 10px max(5vw, 18px);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .brand {
@@ -301,71 +244,66 @@ a { color: inherit; }
   flex-shrink: 0;
 }
 .top .sp { flex: 1; }
-.top-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.conn-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.24);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #fbeee9;
-}
-.conn-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 6px var(--gold);
-}
-.conn-pill.live .conn-dot { background: #5ee389; box-shadow: 0 0 6px #5ee389; }
-.conn-pill.off .conn-dot { background: #e89b72; box-shadow: none; }
+.top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-.theme-btn {
+.nav-new, .auth-btn, .theme-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 38px;
+  gap: 7px;
   min-height: 38px;
-  padding: 0 11px;
+  padding: 0 12px;
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(0, 0, 0, 0.2);
   color: #fff;
+  text-decoration: none;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.16s, border-color 0.16s;
 }
-.theme-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255,255,255,0.4); }
-.theme-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-.nav-new {
+.nav-new:hover, .auth-btn:hover, .theme-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+.auth-btn.primary {
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  color: #1e1012;
+  border-color: transparent;
+  font-weight: 700;
+}
+.auth-btn.primary:hover { filter: brightness(1.06); }
+.user-chip {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 38px;
-  padding: 0 12px;
-  border-radius: 9px;
-  border: 1px solid rgba(255,255,255,0.22);
-  background: rgba(255,255,255,0.08);
-  color: #fff;
-  text-decoration: none;
+  padding: 3px 10px 3px 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 13px;
   font-weight: 600;
-  transition: background-color 0.16s;
+  color: #fffdf8;
 }
-.nav-new:hover { background: rgba(255,255,255,0.18); }
+.user-av {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1e1012;
+  font-weight: 700;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.user-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.theme-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
-/* ==========================================================================
-   VELVET LOBBY HERO & AUTHENTIC CINEMA MARQUEE
-   ========================================================================== */
+/* ---------- Velvet Lobby & Backlit Marquee ---------- */
 .lobby {
   background:
     radial-gradient(85% 65% at 50% 0%, rgba(188, 22, 38, 0.42), transparent 68%),
@@ -418,30 +356,13 @@ a { color: inherit; }
   backdrop-filter: blur(8px);
 }
 .cf .field label { color: #f6e7e9; }
-.cf .in {
-  background: #fffdf9;
-  color: #1e1012;
-  border-color: rgba(255, 255, 255, 0.2);
-}
+.cf .in { background: #fffdf9; color: #1e1012; border-color: rgba(255, 255, 255, 0.2); }
 .cf .in::placeholder { color: #8c7577; }
-.cf .step {
-  background: #fffdf9;
-  border-color: rgba(255, 255, 255, 0.2);
-}
+.cf .step { background: #fffdf9; border-color: rgba(255, 255, 255, 0.2); }
 .cf .step input { color: #1e1012; }
-.cf-acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
-}
+.cf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
 
-/* Authentic Vintage Marquee Lightbox */
-.marq-wrap {
-  position: relative;
-  padding-bottom: 16px;
-}
+.marq-wrap { position: relative; padding-bottom: 16px; }
 .marq {
   position: relative;
   background: linear-gradient(180deg, #271215, #14080a);
@@ -453,15 +374,13 @@ a { color: inherit; }
     0 0 0 1px rgba(244, 188, 51, 0.18),
     inset 0 1px 0 rgba(255, 224, 150, 0.22);
 }
-/* Illuminated marquee bulb ring (evenly spaced via space repeat, no corner doubling) */
 .marq-bulbs {
   position: relative;
   border-radius: 13px;
   padding: 18px;
   filter: drop-shadow(0 0 5px rgba(255, 206, 84, 0.44));
 }
-.marq-bulbs::before,
-.marq-bulbs::after {
+.marq-bulbs::before, .marq-bulbs::after {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -484,25 +403,16 @@ a { color: inherit; }
   background-size: 14px 16px, 14px 16px;
   background-repeat: no-repeat space, no-repeat space;
 }
-/* Backlit vintage cinema letterboard */
 .marq-board {
   background:
-    repeating-linear-gradient(
-      180deg,
-      rgba(95, 65, 45, 0.08) 0px,
-      rgba(95, 65, 45, 0.08) 1px,
-      transparent 1px,
-      transparent 28px
-    ),
+    repeating-linear-gradient(180deg, rgba(95, 65, 45, 0.08) 0px, rgba(95, 65, 45, 0.08) 1px, transparent 1px, transparent 28px),
     radial-gradient(120% 100% at 50% 40%, #fffdf5 0%, #f6ebd5 78%, #e9d7b6 100%);
   color: #1c0f10;
   border-radius: 9px;
   padding: clamp(20px, 3.2vw, 34px) clamp(16px, 3vw, 30px);
   text-align: center;
   border: 2px solid #8a5c32;
-  box-shadow:
-    inset 0 3px 16px rgba(100, 60, 15, 0.22),
-    0 0 24px rgba(255, 214, 110, 0.16);
+  box-shadow: inset 0 3px 16px rgba(100, 60, 15, 0.22), 0 0 24px rgba(255, 214, 110, 0.16);
 }
 .marq-kicker {
   display: inline-block;
@@ -540,14 +450,10 @@ a { color: inherit; }
   padding-top: 10px;
   border-top: 1.5px dashed rgba(91, 59, 61, 0.28);
 }
-/* Under-marquee architectural soffit */
 .marq-wrap::after {
   content: "";
   position: absolute;
-  left: 10%;
-  right: 10%;
-  bottom: 2px;
-  height: 14px;
+  left: 10%; right: 10%; bottom: 2px; height: 14px;
   background: linear-gradient(180deg, #4b151a, #1d0709);
   border-radius: 0 0 12px 12px;
   border: 1px solid rgba(244, 188, 51, 0.2);
@@ -555,16 +461,9 @@ a { color: inherit; }
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* Home: How It Works Strip */
-.how-band {
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-}
-.how-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 3vw, 28px);
-}
+/* ---------- Home Acts & Recent Nights ---------- */
+.how-band { background: var(--bg); border-bottom: 1px solid var(--line); }
+.how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 28px); }
 .how-step {
   display: grid;
   gap: 8px;
@@ -575,39 +474,12 @@ a { color: inherit; }
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-sm);
 }
-.how-num {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--red);
-}
-.how-step h3 {
-  font-size: 22px;
-  color: var(--ink);
-}
-.how-step p {
-  margin: 0;
-  font-size: 14.5px;
-  color: var(--mut);
-  line-height: 1.55;
-}
+.how-num { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); }
+.how-step h3 { font-size: 22px; color: var(--ink); }
+.how-step p { margin: 0; font-size: 14.5px; color: var(--mut); line-height: 1.55; }
 
-/* Recent events ticket bar */
-.mine {
-  margin-top: 32px;
-  padding-top: 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-.mine-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.mine h2 { color: #f6e7e9; font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; }
+.mine { margin-top: 32px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.mine h2 { color: #f6e7e9; font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px; }
 .mine-list { display: flex; flex-wrap: wrap; gap: 10px; }
 .mine-stub {
   display: inline-flex;
@@ -624,50 +496,51 @@ a { color: inherit; }
   font-size: 14.5px;
   transition: background-color 0.16s, transform 0.16s, border-color 0.16s;
 }
-.mine-stub:hover {
-  background: rgba(244, 188, 51, 0.18);
-  border-color: var(--gold);
-  transform: translateY(-2px);
-}
+.mine-stub:hover { background: rgba(244, 188, 51, 0.18); border-color: var(--gold); transform: translateY(-2px); }
 .mine-stub .arr { color: var(--gold); font-family: var(--font-mono); }
 
-/* ==========================================================================
-   EVENT HEADER, PROGRESS & INVITE
-   ========================================================================== */
+/* ---------- Sign-In Gate Card (Event Link when Signed Out) ---------- */
+.join-card {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(26px, 4vw, 40px);
+  border-radius: var(--r-lg);
+  background: var(--elev);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+}
+.join-card p { margin: 0; color: var(--mut); max-width: 44ch; }
+.auth-fallback {
+  margin-top: 6px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-size: 13.5px;
+  color: var(--ink);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+/* ---------- Event Header, Progress & Invite ---------- */
 .evhead { padding-bottom: clamp(32px, 4.5vw, 52px); }
 .evhead .marq-wrap { max-width: 820px; margin: 0 auto; }
-
-.ev-bar {
-  max-width: 820px;
-  margin: 26px auto 0;
-  display: grid;
-  gap: 9px;
-}
-.ev-bar-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+.ev-bar { max-width: 820px; margin: 26px auto 0; display: grid; gap: 9px; }
+.ev-bar-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .ev-prog-txt { font-size: 14.5px; font-weight: 600; color: #f5e6e8; }
 .ev-prog-pct { font-family: var(--font-mono); font-size: 13px; color: var(--gold-hi); font-weight: 700; }
-.track {
-  height: 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  overflow: hidden;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
-}
+.track { height: 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4); }
 .track i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
+  display: block; height: 100%; border-radius: 999px;
   background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi));
   box-shadow: 0 0 12px rgba(244, 188, 51, 0.55);
   transition: width 0.45s cubic-bezier(.2,.8,.2,1);
 }
-
 .invite {
   max-width: 820px;
   margin: 18px auto 0;
@@ -680,51 +553,17 @@ a { color: inherit; }
   border-radius: var(--r-md);
   padding: 10px 12px 10px 16px;
 }
-.invite-lbl {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold-hi);
-}
-.invite code {
-  flex: 1 1 220px;
-  color: #fff;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  user-select: all;
-}
+.invite-lbl { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-hi); }
+.invite code { flex: 1 1 240px; color: #fff; font-family: var(--font-mono); font-size: 13px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; word-break: break-all; user-select: all; }
+.invite-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-/* ==========================================================================
-   WINNER SPOTLIGHT STAGE & 35MM FILMSTRIP REEL
-   ========================================================================== */
+/* ---------- Winner Spotlight Stage & 35mm Filmstrip ---------- */
 .stage-band {
-  background:
-    radial-gradient(60% 80% at 50% 0%, rgba(244, 188, 51, 0.16), transparent 72%),
-    var(--surface);
+  background: radial-gradient(60% 80% at 50% 0%, rgba(244, 188, 51, 0.16), transparent 72%), var(--surface);
   border-bottom: 1px solid var(--line);
 }
-.stage {
-  text-align: center;
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  position: relative;
-}
-.stage-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-size: 18px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--red);
-}
+.stage { text-align: center; display: grid; justify-items: center; gap: 16px; position: relative; }
+.stage-kicker { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 18px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); }
 .stage-poster-frame {
   position: relative;
   padding: 18px 22px;
@@ -733,56 +572,27 @@ a { color: inherit; }
   border: 1px solid rgba(244, 188, 51, 0.32);
   box-shadow: var(--shadow-lg), 0 0 42px -10px rgba(244, 188, 51, 0.35);
 }
-/* 35mm sprocket holes left & right during reel and reveal */
-.stage-poster-frame::before,
-.stage-poster-frame::after {
+.stage-poster-frame::before, .stage-poster-frame::after {
   content: "";
   position: absolute;
-  top: 12px;
-  bottom: 12px;
-  width: 9px;
-  background: repeating-linear-gradient(
-    180deg,
-    rgba(255, 245, 220, 0.28) 0px,
-    rgba(255, 245, 220, 0.28) 8px,
-    transparent 8px,
-    transparent 18px
-  );
+  top: 12px; bottom: 12px; width: 9px;
+  background: repeating-linear-gradient(180deg, rgba(255, 245, 220, 0.28) 0px, rgba(255, 245, 220, 0.28) 8px, transparent 8px, transparent 18px);
   border-radius: 2px;
 }
 .stage-poster-frame::before { left: 7px; }
 .stage-poster-frame::after  { right: 7px; }
-
 .stage .poster { width: min(250px, 66vw); }
 .stage h2 { font-size: clamp(30px, 4.2vw, 48px); letter-spacing: 0.02em; }
 .stage-sub { font-size: 15px; color: var(--mut); max-width: 48ch; }
 .stage .meta2 { justify-content: center; font-size: 14px; }
 .reel .poster { animation: reelTick 0.13s cubic-bezier(.2,.9,.3,1); }
-@keyframes reelTick {
-  from { transform: scale(0.94) translateY(5px); opacity: 0.72; }
-  to   { transform: none; opacity: 1; }
-}
+@keyframes reelTick { from { transform: scale(0.94) translateY(5px); opacity: 0.72; } to { transform: none; opacity: 1; } }
 .win-reveal { animation: winReveal 0.45s cubic-bezier(.16,1,.3,1); }
-@keyframes winReveal {
-  from { transform: scale(0.92); opacity: 0; }
-  to   { transform: none; opacity: 1; }
-}
+@keyframes winReveal { from { transform: scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ==========================================================================
-   YOUR TICKET STUB & MOVIE SEARCH
-   ========================================================================== */
-.pick-band {
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-}
-.ticket {
-  display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-  gap: clamp(22px, 3.5vw, 42px);
-  align-items: start;
-}
-
-/* Classic notched cinema ticket stub */
+/* ---------- Admit One Ticket Stub & Search ---------- */
+.pick-band { background: var(--bg); border-bottom: 1px solid var(--line); }
+.ticket { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: clamp(22px, 3.5vw, 42px); align-items: start; }
 .stub {
   position: relative;
   background: linear-gradient(155deg, #ffd866 0%, #f4bc33 52%, #e6a81c 100%);
@@ -797,112 +607,27 @@ a { color: inherit; }
     radial-gradient(circle 12px at 0 54%, #0000 98%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 12px at 100% 54%, #0000 98%, #000) right / 51% 100% no-repeat;
 }
-.stub-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 10px;
-  margin-bottom: 12px;
-  border-bottom: 1.5px dashed rgba(30, 16, 18, 0.28);
-}
-.stub-admit {
-  font-family: var(--font-display);
-  font-size: 16px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.stub-serial {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  opacity: 0.72;
-}
-.stub label {
-  display: block;
-  font-weight: 700;
-  font-size: 13.5px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-.stub .in {
-  background: #fffdf8;
-  border-color: rgba(30, 16, 18, 0.2);
-  color: #1e1012;
-  margin-top: 7px;
-  font-weight: 600;
-}
+.stub-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1.5px dashed rgba(30, 16, 18, 0.28); }
+.stub-admit { font-family: var(--font-display); font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; }
+.stub-serial { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; opacity: 0.72; }
+.stub label { display: block; font-weight: 700; font-size: 13.5px; letter-spacing: 0.03em; text-transform: uppercase; }
+.stub .in { background: #fffdf8; border-color: rgba(30, 16, 18, 0.2); color: #1e1012; margin-top: 7px; font-weight: 600; }
 .stub .in::placeholder { color: #8c7678; font-weight: 400; }
-.stub-foot {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1.5px dashed rgba(30, 16, 18, 0.26);
-  display: grid;
-  gap: 8px;
-}
-.stub-left {
-  font-weight: 700;
-  font-size: 14.5px;
-  line-height: 1.35;
-}
-.pips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.pip {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid #1e1012;
-  transition: background-color 0.2s, transform 0.2s;
-}
-.pip.used {
-  background: #a9111e;
-  border-color: #a9111e;
-  transform: scale(1.06);
-}
+.stub-foot { margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed rgba(30, 16, 18, 0.26); display: grid; gap: 8px; }
+.stub-left { font-weight: 700; font-size: 14.5px; line-height: 1.35; }
+.pips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #1e1012; transition: background-color 0.2s, transform 0.2s; }
+.pip.used { background: #a9111e; border-color: #a9111e; transform: scale(1.06); }
 
-/* Search column */
 .pick-col h2 { margin-bottom: 12px; }
-.srch {
-  display: flex;
-  gap: 10px;
-}
+.srch { display: flex; gap: 10px; }
 .srch .in { flex: 1; }
-.srch-status {
-  margin-top: 9px;
-  min-height: 22px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.spinner {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  border: 2px solid var(--line-strong);
-  border-top-color: var(--red);
-  animation: spin 0.7s linear infinite;
-  flex-shrink: 0;
-}
+.srch-status { margin-top: 9px; min-height: 22px; display: flex; align-items: center; gap: 8px; }
+.spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--red); animation: spin 0.7s linear infinite; flex-shrink: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.results {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
-  gap: 16px;
-  margin-top: 16px;
-}
-.res {
-  all: unset;
-  cursor: pointer;
-  display: grid;
-  gap: 7px;
-  align-content: start;
-  border-radius: var(--r-md);
-  transition: transform 0.18s;
-}
+.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 16px; margin-top: 16px; }
+.res { all: unset; cursor: pointer; display: grid; gap: 7px; align-content: start; border-radius: var(--r-md); transition: transform 0.18s; }
 .res:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 .res:hover .poster { transform: translateY(-5px); box-shadow: 0 20px 32px -14px rgba(0, 0, 0, 0.55); }
 .res .poster::after {
@@ -920,90 +645,31 @@ a { color: inherit; }
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.18s, transform 0.18s;
-  z-index: 4;
+  z-index: 5;
 }
-.res:hover .poster::after,
-.res:focus-visible .poster::after {
-  opacity: 1;
-  transform: translateY(0);
-}
+.res:hover .poster::after, .res:focus-visible .poster::after { opacity: 1; transform: translateY(0); }
 .manual { margin-top: 14px; }
 
-/* ==========================================================================
-   POSTER WALL & COLLECTIBLE TYPOGRAPHIC POSTERS
-   ========================================================================== */
-.wall-band {
-  background: var(--surface);
-}
-.wall-top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.wall-tools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.sort-sel {
-  min-height: 38px;
-  padding: 6px 12px;
-  border-radius: var(--r-sm);
-  border: 1.5px solid var(--line-strong);
-  background: var(--elev);
-  color: var(--ink);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
+/* ---------- Poster Wall & Collectible / Real Posters ---------- */
+.wall-band { background: var(--surface); }
+.wall-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.wall-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sort-sel { min-height: 38px; padding: 6px 12px; border-radius: var(--r-sm); border: 1.5px solid var(--line-strong); background: var(--elev); color: var(--ink); font-size: 13.5px; font-weight: 600; cursor: pointer; }
 
-.people {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
+.people { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .pchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 5px 13px;
-  border-radius: 999px;
-  border: 1.5px solid var(--line-strong);
-  background: var(--elev);
-  color: var(--ink);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 13px; border-radius: 999px;
+  border: 1.5px solid var(--line-strong); background: var(--elev); color: var(--ink); font-size: 13.5px; font-weight: 600; cursor: pointer;
   transition: border-color 0.16s, background-color 0.16s, color 0.16s;
 }
 .pchip:hover { border-color: var(--ink); }
 .pchip .cnt { font-family: var(--font-mono); font-size: 12px; opacity: 0.78; }
-.pchip.ok {
-  border-color: var(--ok-border);
-  background: var(--ok-bg);
-  color: var(--ok-ink);
-}
-.pchip.active {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
-}
+.pchip.ok { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-ink); }
+.pchip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .pchip.active .cnt { opacity: 0.85; }
 
-.wall {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 28px 22px;
-  margin-top: 22px;
-  padding-top: 8px;
-}
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 28px 22px; margin-top: 22px; padding-top: 8px; }
 
-/* Collectible Typographic Posters (4 deterministic design archetypes) */
 .poster {
   aspect-ratio: 2 / 3;
   border-radius: 11px;
@@ -1017,181 +683,52 @@ a { color: inherit; }
   background:
     radial-gradient(110% 75% at 28% 12%, color-mix(in srgb, var(--c) 55%, transparent), transparent 64%),
     linear-gradient(168deg, var(--a) 0%, color-mix(in srgb, var(--a) 45%, #070405) 100%);
-  box-shadow:
-    0 14px 28px -12px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   transition: transform 0.22s cubic-bezier(.2,.8,.2,1), box-shadow 0.22s;
   text-align: left;
   isolation: isolate;
 }
-/* Paper grain & studio vignette overlay */
+.poster.has-img { padding: 0; background: #14090b; }
+.poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  position: relative;
+  z-index: 2;
+}
 .poster .p-grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    radial-gradient(120% 95% at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.42) 100%),
-    linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 28%);
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(120% 95% at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.42) 100%), linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 28%);
 }
-/* Graphic artwork layers per archetype */
-.poster .p-art {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-/* Archetype 0: Spotlight Noir */
-.poster.v0 .p-art::before {
-  content: "";
-  position: absolute;
-  top: -18%; left: 12%; right: 12%; height: 82%;
-  background: radial-gradient(ellipse at 50% 0%, var(--c), transparent 72%);
-  opacity: 0.34;
-}
-.poster.v0 .p-art::after {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border: 1px solid color-mix(in srgb, var(--b) 24%, transparent);
-  border-radius: 6px;
-}
-/* Archetype 1: Mid-Century Geometric Sunburst / Disc */
-.poster.v1 .p-art::before {
-  content: "";
-  position: absolute;
-  width: 82%; aspect-ratio: 1;
-  right: -22%; top: 18%;
-  border-radius: 50%;
-  background: var(--c);
-  opacity: 0.24;
-}
-.poster.v1 .p-art::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 0; height: 40%;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.52));
-}
-/* Archetype 2: Festival Diagonal Ribbon */
-.poster.v2 .p-art::before {
-  content: "";
-  position: absolute;
-  inset: auto -24% 24% -24%;
-  height: 36%;
-  background: var(--c);
-  opacity: 0.26;
-  transform: skewY(-10deg);
-}
-.poster.v2 .p-art::after {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  border-top: 2px solid color-mix(in srgb, var(--c) 75%, transparent);
-  border-bottom: 2px solid color-mix(in srgb, var(--c) 75%, transparent);
-}
-/* Archetype 3: Cinema Aperture Arch */
-.poster.v3 .p-art::before {
-  content: "";
-  position: absolute;
-  left: 14%; right: 14%; top: 12%; bottom: 26%;
-  border-radius: 999px 999px 8px 8px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 45%, transparent), transparent);
-  border: 1.5px solid color-mix(in srgb, var(--b) 22%, transparent);
-}
-.poster.v3 .p-art::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 0; height: 48%;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.56));
-}
+.poster .p-art { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.poster.v0 .p-art::before { content: ""; position: absolute; top: -18%; left: 12%; right: 12%; height: 82%; background: radial-gradient(ellipse at 50% 0%, var(--c), transparent 72%); opacity: 0.34; }
+.poster.v0 .p-art::after { content: ""; position: absolute; inset: 9px; border: 1px solid color-mix(in srgb, var(--b) 24%, transparent); border-radius: 6px; }
+.poster.v1 .p-art::before { content: ""; position: absolute; width: 82%; aspect-ratio: 1; right: -22%; top: 18%; border-radius: 50%; background: var(--c); opacity: 0.24; }
+.poster.v1 .p-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.52)); }
+.poster.v2 .p-art::before { content: ""; position: absolute; inset: auto -24% 24% -24%; height: 36%; background: var(--c); opacity: 0.26; transform: skewY(-10deg); }
+.poster.v2 .p-art::after { content: ""; position: absolute; inset: 10px; border-top: 2px solid color-mix(in srgb, var(--c) 75%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--c) 75%, transparent); }
+.poster.v3 .p-art::before { content: ""; position: absolute; left: 14%; right: 14%; top: 12%; bottom: 26%; border-radius: 999px 999px 8px 8px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 45%, transparent), transparent); border: 1.5px solid color-mix(in srgb, var(--b) 22%, transparent); }
+.poster.v3 .p-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48%; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.56)); }
 
-.poster-top {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-.poster .g {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.88;
-  line-height: 1.25;
-  max-width: 72%;
-}
-.poster .y {
-  font-family: var(--font-mono);
-  background: var(--b);
-  color: var(--a);
-  font-weight: 700;
-  font-size: 11.5px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  flex-shrink: 0;
-  line-height: 1.2;
-}
-.poster-mid {
-  position: relative;
-  z-index: 2;
-  margin: auto 0;
-  padding: 8px 0;
-}
-.poster b {
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(21px, 2.2vw, 27px);
-  line-height: 1.02;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
-}
-.poster .p-rule {
-  display: block;
-  width: 28px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--c);
-  margin-top: 8px;
-}
-.poster .d {
-  position: relative;
-  z-index: 2;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.86;
-  line-height: 1.3;
-  padding-top: 8px;
-  border-top: 1px solid color-mix(in srgb, var(--b) 22%, transparent);
-}
+.poster-top { position: relative; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.poster .g { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.88; line-height: 1.25; max-width: 72%; }
+.poster .y { font-family: var(--font-mono); background: var(--b); color: var(--a); font-weight: 700; font-size: 11.5px; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; line-height: 1.2; }
+.poster-mid { position: relative; z-index: 2; margin: auto 0; padding: 8px 0; }
+.poster b { display: block; font-family: var(--font-display); font-weight: 400; font-size: clamp(21px, 2.2vw, 27px); line-height: 1.02; letter-spacing: 0.02em; text-transform: uppercase; overflow-wrap: anywhere; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.42); }
+.poster .p-rule { display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--c); margin-top: 8px; }
+.poster .d { position: relative; z-index: 2; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.86; line-height: 1.3; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--b) 22%, transparent); }
 
-/* Recommendation Card on the Wall */
-.rec {
-  display: grid;
-  gap: 9px;
-  align-content: start;
-  position: relative;
-}
-.rec:hover .poster {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 34px -14px rgba(0, 0, 0, 0.56);
-}
-.rec.win .poster {
-  padding-top: 24px;
-  box-shadow: 0 0 0 3px var(--gold), 0 18px 34px -10px rgba(244, 188, 51, 0.45);
-}
+.rec { display: grid; gap: 9px; align-content: start; position: relative; }
+.rec:hover .poster { transform: translateY(-4px); box-shadow: 0 20px 34px -14px rgba(0, 0, 0, 0.56); }
+.rec.win .poster:not(.has-img) { padding-top: 24px; }
+.rec.win .poster { box-shadow: 0 0 0 3px var(--gold), 0 18px 34px -10px rgba(244, 188, 51, 0.45); }
 .win-ribbon {
   position: absolute;
   top: -13px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 5;
+  z-index: 6;
   background: linear-gradient(180deg, var(--gold-hi), var(--gold));
   color: #1e1012;
   font-family: var(--font-display);
@@ -1205,122 +742,29 @@ a { color: inherit; }
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
 }
 
-.cap {
-  display: flex;
-  gap: 6px;
-  align-items: baseline;
-  flex-wrap: wrap;
-  font-size: 14px;
-  line-height: 1.3;
-}
+.cap { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; font-size: 14px; line-height: 1.3; }
 .cap strong { font-size: 15.5px; font-weight: 700; }
 
-.meta2 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  font-size: 12px;
-  line-height: 1.2;
-  align-items: center;
-}
-.meta2 > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border-radius: 6px;
-  padding: 3px 7px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.meta2 .gen {
-  background: var(--elev);
-  border: 1px solid var(--line);
-  color: var(--mut);
-  font-weight: 600;
-  white-space: normal;
-}
-.meta2 .i {
-  background: #f5c518;
-  color: #141008;
-  font-family: var(--font-mono);
-}
-.meta2 .t {
-  background: #d92616;
-  color: #fff;
-  font-family: var(--font-mono);
-}
+.meta2 { display: flex; flex-wrap: wrap; gap: 5px; font-size: 12px; line-height: 1.2; align-items: center; }
+.meta2 > span { display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; padding: 3px 7px; font-weight: 700; white-space: nowrap; }
+.meta2 .gen { background: var(--elev); border: 1px solid var(--line); color: var(--mut); font-weight: 600; white-space: normal; }
+.meta2 .i { background: #f5c518; color: #141008; font-family: var(--font-mono); }
+.meta2 .t { background: #d92616; color: #fff; font-family: var(--font-mono); }
 .meta2 svg { width: 11px; height: 11px; flex-shrink: 0; }
 
-.from {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
-  color: var(--mut);
-}
-.from .who-tag {
-  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
-  color: #1e1012;
-  font-weight: 700;
-  border-radius: 6px;
-  padding: 2px 8px;
-  font-size: 13px;
-}
-.x {
-  margin-left: auto;
-  background: none;
-  border: 0;
-  color: var(--mut);
-  cursor: pointer;
-  min-width: 44px;
-  min-height: 32px;
-  padding: 2px 6px;
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: 6px;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color 0.15s, background-color 0.15s;
-}
+.from { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--mut); }
+.from .who-tag { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: #1e1012; font-weight: 700; border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+.x { margin-left: auto; background: none; border: 0; color: var(--mut); cursor: pointer; min-width: 44px; min-height: 32px; padding: 2px 6px; font-size: 13px; font-weight: 600; border-radius: 6px; text-decoration: underline; text-underline-offset: 2px; transition: color 0.15s, background-color 0.15s; }
 .x:hover { color: var(--red); background: var(--red-soft); }
 
-.vote {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  border-radius: 10px;
-  border: 2px solid var(--red);
-  background: transparent;
-  color: var(--red);
-  font-weight: 700;
-  font-size: 14.5px;
-  cursor: pointer;
-  transition: background-color 0.16s, color 0.16s, transform 0.12s;
-}
+.vote { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 10px; border: 2px solid var(--red); background: transparent; color: var(--red); font-weight: 700; font-size: 14.5px; cursor: pointer; transition: background-color 0.16s, color 0.16s, transform 0.12s; }
 .vote:hover { background: var(--red-soft); }
-.vote.on {
-  background: var(--red);
-  color: #fff;
-  box-shadow: 0 4px 12px -3px rgba(184, 20, 34, 0.45);
-}
+.vote.on { background: var(--red); color: #fff; box-shadow: 0 4px 12px -3px rgba(184, 20, 34, 0.45); }
 .vote.on:hover { background: var(--red-h); }
 
 .tally-wrap { display: grid; gap: 4px; }
-.tally {
-  height: 9px;
-  border-radius: 999px;
-  background: var(--line);
-  overflow: hidden;
-}
-.tally i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--red), var(--gold-lo));
-  transition: width 0.5s cubic-bezier(.2,.8,.2,1);
-}
+.tally { height: 9px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.tally i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--red), var(--gold-lo)); transition: width 0.5s cubic-bezier(.2,.8,.2,1); }
 .rec.win .tally i { background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); }
 
 .empty {
@@ -1335,27 +779,15 @@ a { color: inherit; }
   justify-items: center;
   gap: 8px;
 }
-.empty-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--red);
-  display: grid;
-  place-items: center;
-}
+.empty-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); color: var(--red); display: grid; place-items: center; }
 .empty strong { color: var(--ink); font-size: 16.5px; }
 
-/* ==========================================================================
-   HOST PROJECTION BOOTH
-   ========================================================================== */
+/* ---------- Host Projection Booth ---------- */
 .booth-band { background: var(--bg); }
 .booth {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(80% 120% at 100% 0%, rgba(184, 20, 34, 0.28), transparent 60%),
-    linear-gradient(180deg, #241114, #14090b);
+  background: radial-gradient(80% 120% at 100% 0%, rgba(184, 20, 34, 0.28), transparent 60%), linear-gradient(180deg, #241114, #14090b);
   color: var(--booth-ink);
   border-radius: var(--r-lg);
   border: 1px solid rgba(244, 188, 51, 0.28);
@@ -1364,116 +796,32 @@ a { color: inherit; }
   gap: 16px;
   box-shadow: var(--shadow-md);
 }
-.booth-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.booth h2 {
-  color: var(--gold-hi);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-.booth-badge {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(244, 188, 51, 0.14);
-  color: var(--gold-hi);
-  border: 1px solid rgba(244, 188, 51, 0.3);
-}
+.booth-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.booth h2 { color: var(--gold-hi); display: inline-flex; align-items: center; gap: 10px; }
+.booth-badge { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: rgba(244, 188, 51, 0.14); color: var(--gold-hi); border: 1px solid rgba(244, 188, 51, 0.3); }
 .booth-msg { color: var(--booth-mut); font-size: 15px; line-height: 1.5; max-width: 68ch; }
-.acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-.acts-or {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--booth-mut);
-  padding: 0 2px;
-}
-.booth .btn.alt {
-  color: var(--booth-ink);
-  border-color: rgba(255, 255, 255, 0.28);
-}
-.booth .btn.alt:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.55);
-}
-.booth-vote-ctrl {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 6px 8px 6px 12px;
-  border-radius: var(--r-md);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
+.acts { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.acts-or { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--booth-mut); padding: 0 2px; }
+.booth .btn.alt { color: var(--booth-ink); border-color: rgba(255, 255, 255, 0.28); }
+.booth .btn.alt:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.55); }
+.booth-vote-ctrl { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 8px 6px 12px; border-radius: var(--r-md); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
 .booth-vote-lbl { font-size: 13.5px; font-weight: 600; color: var(--booth-mut); }
-.booth .step {
-  max-width: 146px;
-  background: #fffdf9;
-  border-color: transparent;
-}
+.booth .step { max-width: 146px; background: #fffdf9; border-color: transparent; }
 .booth .step input { color: #1e1012; }
 
-/* ==========================================================================
-   TOAST & FOOTER
-   ========================================================================== */
+/* ---------- Toast & Footer ---------- */
 .toast {
-  position: fixed;
-  left: 50%;
-  bottom: 22px;
-  transform: translateX(-50%);
-  background: #1b0d0f;
-  color: #fffdf9;
-  border: 1px solid rgba(244, 188, 51, 0.42);
-  padding: 12px 20px;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 14.5px;
-  max-width: min(92vw, 520px);
-  z-index: 60;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+  background: #1b0d0f; color: #fffdf9; border: 1px solid rgba(244, 188, 51, 0.42);
+  padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 14.5px;
+  max-width: min(92vw, 520px); z-index: 60; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
   animation: toastIn 0.22s cubic-bezier(.2,.9,.3,1);
 }
-@keyframes toastIn {
-  from { opacity: 0; transform: translate(-50%, 10px); }
-  to   { opacity: 1; transform: translate(-50%, 0); }
-}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-footer {
-  padding: 28px max(5vw, 18px) 38px;
-  border-top: 1px solid var(--line);
-  font-size: 13.5px;
-  color: var(--mut);
-  line-height: 1.6;
-}
-footer .wrap {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px 24px;
-  align-items: center;
-}
+footer { padding: 28px max(5vw, 18px) 38px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--mut); line-height: 1.6; }
 footer p { margin: 0; max-width: 78ch; }
 
-/* ==========================================================================
-   RESPONSIVE & REDUCED MOTION
-   ========================================================================== */
 @media (max-width: 820px) {
   .hgrid { grid-template-columns: 1fr; }
   .hgrid .marq-wrap { order: -1; }
@@ -1481,7 +829,7 @@ footer p { margin: 0; max-width: 78ch; }
 }
 @media (max-width: 720px) {
   .ticket { grid-template-columns: 1fr; }
-  .wall { grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 18px 14px; }
+  .wall { grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 22px 14px; }
 }
 @media (max-width: 480px) {
   .steps { grid-template-columns: 1fr; }
@@ -1510,8 +858,13 @@ footer p { margin: 0; max-width: 78ch; }
     </a>
     <span class="sp"></span>
     <div class="top-right">
-      <a href="#" class="nav-new" id="newEvLink" hidden>+ New event</a>
-      <span class="conn-pill" id="connPill"><span class="conn-dot" aria-hidden="true"></span><span id="conn">Connecting…</span></span>
+      <a href="#" class="nav-new" id="newEvLink" hidden>+ New session</a>
+      <span class="user-chip" id="userChip" hidden>
+        <span class="user-av" id="userAv"></span>
+        <span id="userName"></span>
+      </span>
+      <button type="button" class="auth-btn primary" id="signInBtn">Sign in with Google</button>
+      <button type="button" class="auth-btn" id="signOutBtn" hidden>Sign out</button>
       <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme" title="Switch light or dark theme">
         <svg id="themeIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         <span class="theme-lbl" id="themeLbl">Theme</span>
@@ -1525,19 +878,19 @@ footer p { margin: 0; max-width: 78ch; }
     <div class="wrap hgrid">
       <div class="hero-copy">
         <h1>Plan a movie night everyone picks together</h1>
-        <p>Name the night, set how many friends are joining and how many films each person recommends, and share the link. When the board is ready, spin the reel or hold a vote.</p>
+        <p>Start a session, choose how many friends are joining and how many films each person recommends, and share the link. Once all picks are in, spin the reel or run a vote everyone sees live.</p>
         <form class="cf" id="cf">
           <div class="field">
-            <label for="eName">Event name</label>
-            <input class="in" id="eName" maxlength="60" placeholder="Friday horror night" required>
+            <label for="eName">Session name</label>
+            <input class="in" id="eName" maxlength="80" placeholder="Friday horror night" required>
           </div>
           <div class="steps">
             <div class="field">
-              <label for="eVoters">People voting</label>
+              <label for="eVoters">Friends joining</label>
               <div class="step">
-                <button type="button" data-t="eVoters" data-d="-1" aria-label="Fewer people">−</button>
+                <button type="button" data-t="eVoters" data-d="-1" aria-label="Fewer friends">−</button>
                 <input id="eVoters" type="number" min="2" max="30" value="4" inputmode="numeric">
-                <button type="button" data-t="eVoters" data-d="1" aria-label="More people">+</button>
+                <button type="button" data-t="eVoters" data-d="1" aria-label="More friends">+</button>
               </div>
             </div>
             <div class="field">
@@ -1550,10 +903,10 @@ footer p { margin: 0; max-width: 78ch; }
             </div>
           </div>
           <div class="cf-acts">
-            <button class="btn yel" id="cBtn" type="submit">Create event &amp; get link</button>
-            <button class="btn ghost sm-btn" id="demoBtn" type="button" hidden>Try a sample night</button>
+            <button class="btn yel" id="cBtn" type="submit">Start session &amp; get link</button>
             <span class="sm" id="cMsg" role="status"></span>
           </div>
+          <div class="auth-fallback" id="homeAuthFallback" hidden></div>
         </form>
       </div>
 
@@ -1563,7 +916,7 @@ footer p { margin: 0; max-width: 78ch; }
             <div class="marq-board">
               <div class="marq-kicker">Now Showing</div>
               <div class="sign" id="pvName">Friday horror night</div>
-              <div class="marq-meta" id="pvMeta">4 people · 2 picks each</div>
+              <div class="marq-meta" id="pvMeta">4 friends · 2 picks each</div>
             </div>
           </div>
         </div>
@@ -1571,9 +924,7 @@ footer p { margin: 0; max-width: 78ch; }
     </div>
 
     <div class="wrap mine" id="mine" hidden>
-      <div class="mine-head">
-        <h2>Your recent nights</h2>
-      </div>
+      <h2>Your recent sessions</h2>
       <div class="mine-list" id="mineList"></div>
     </div>
   </section>
@@ -1582,18 +933,18 @@ footer p { margin: 0; max-width: 78ch; }
     <div class="wrap how-grid">
       <div class="how-step">
         <span class="how-num">Act 01 · Open the Lobby</span>
-        <h3>Create an event</h3>
-        <p>Set your group size and picks per person, then copy the private invite link to your group chat.</p>
+        <h3>Start a session</h3>
+        <p>Name your movie night, set how many friends are joining and how many movies each can add, then share the invite link.</p>
       </div>
       <div class="how-step">
         <span class="how-num">Act 02 · Fill the Wall</span>
         <h3>Add poster picks</h3>
-        <p>Each friend enters their name on their ticket stub, searches films with IMDb &amp; Rotten Tomatoes ratings, and pins their picks.</p>
+        <p>Each friend enters their name on their ticket stub, searches films with posters and details, and pins their recommendations live.</p>
       </div>
       <div class="how-step">
         <span class="how-num">Act 03 · Roll the Reel</span>
-        <h3>Draw or vote</h3>
-        <p>When everyone is in, the host spins the 35mm reel for a random winner or opens a ballot to crown tonight's feature.</p>
+        <h3>Vote or draw live</h3>
+        <p>Once all movies are in, the host opens a group vote or spins the 35mm reel so everyone in the session sees tonight's winner together.</p>
       </div>
     </div>
   </section>
@@ -1614,7 +965,7 @@ footer p { margin: 0; max-width: 78ch; }
         </div>
       </div>
 
-      <div class="ev-bar">
+      <div class="ev-bar" id="evBar">
         <div class="ev-bar-row">
           <span class="ev-prog-txt" id="evProg"></span>
           <span class="ev-prog-pct" id="evPct"></span>
@@ -1623,9 +974,23 @@ footer p { margin: 0; max-width: 78ch; }
       </div>
 
       <div class="invite" id="invite" hidden>
-        <span class="invite-lbl">Invite link</span>
+        <span class="invite-lbl">Share link</span>
         <code id="invLink"></code>
-        <button class="btn yel sm-btn" id="copyBtn" type="button">Copy link</button>
+        <div class="invite-acts">
+          <button class="btn yel sm-btn" id="copyBtn" type="button">Copy link</button>
+          <button class="btn ghost sm-btn" id="shareBtn" type="button" hidden>Share</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="joinBand" hidden>
+    <div class="wrap">
+      <div class="join-card">
+        <h2>Sign in to join this movie night</h2>
+        <p>Sign in with Google to view the poster wall, enter your name on your ticket stub, recommend movies, and vote live with the group.</p>
+        <button type="button" class="btn yel" id="joinSignInBtn">Sign in with Google</button>
+        <div class="auth-fallback" id="joinAuthFallback" hidden></div>
       </div>
     </div>
   </section>
@@ -1634,7 +999,7 @@ footer p { margin: 0; max-width: 78ch; }
     <div class="wrap stage" id="stageIn" aria-live="polite"></div>
   </section>
 
-  <section class="band pick-band" id="pickBand">
+  <section class="band pick-band" id="pickBand" hidden>
     <div class="wrap ticket">
       <div class="stub">
         <div class="stub-top">
@@ -1642,7 +1007,7 @@ footer p { margin: 0; max-width: 78ch; }
           <span class="stub-serial" id="stubSerial">NO. 001</span>
         </div>
         <label for="who">Your name</label>
-        <input class="in" id="who" maxlength="30" placeholder="e.g. Priya" autocomplete="given-name">
+        <input class="in" id="who" maxlength="40" placeholder="e.g. Priya" autocomplete="given-name">
         <div class="stub-foot">
           <div class="stub-left" id="left">Enter your name to start.</div>
           <div class="pips" id="pips" aria-hidden="true"></div>
@@ -1652,7 +1017,7 @@ footer p { margin: 0; max-width: 78ch; }
       <div class="pick-col">
         <h2 id="pickH">Find a movie to recommend</h2>
         <form class="srch" id="sf" role="search">
-          <input class="in" id="q" placeholder="Search by title, e.g. Arrival, Parasite, Knives Out" autocomplete="off" aria-label="Movie title">
+          <input class="in" id="q" placeholder="Search any movie, e.g. Ramayana, Inception, Knives Out" autocomplete="off" aria-label="Movie title">
           <button class="btn" type="submit" id="sBtn">Search</button>
         </form>
         <div class="sm mut srch-status" id="sMsg" role="status">Type a title and tap the right poster to pin it to the wall.</div>
@@ -1662,7 +1027,7 @@ footer p { margin: 0; max-width: 78ch; }
     </div>
   </section>
 
-  <section class="band wall-band">
+  <section class="band wall-band" id="wallBand" hidden>
     <div class="wrap">
       <div class="wall-top">
         <h2 id="wallH">Recommendations</h2>
@@ -1701,771 +1066,10 @@ footer p { margin: 0; max-width: 78ch; }
 
 <footer>
   <div class="wrap">
-    <p>Posters here are custom typographic designs inspired by each film's title, year, and mood rather than studio artwork. Film details, genres, and ratings come from AI search (or the built-in catalog in local preview) rather than live IMDb or Rotten Tomatoes feeds; check the year when two films share a title.</p>
+    <p>Movie Night Picker — gather recommendations, vote together, or spin the 35mm reel to crown tonight's feature. Check the release year when two films share a title.</p>
   </div>
 </footer>
 
-<script>
-{
-const BASE = "https://claude.ai/artifact/Pf7xSdkSTpVmsWufrSQz8A";
-const $ = s => document.querySelector(s);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store = {
-  get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
-};
-const key = n => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
-const hexOk = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : null;
-const imdbV = v => { const n = Number(v); return v != null && v !== '' && n > 0 && n <= 10 ? n.toFixed(1) : null; };
-const rtV = v => { if (v == null || v === '') return null; const n = Math.round(Number(String(v).replace('%', ''))); return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null; };
-const hashStr = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 9973; return Math.abs(h); };
-const hue = s => hashStr(s) % 360;
-
-/* Ensure text color on generated posters always has legible contrast */
-function lum(hex){
-  const m = hexOk(hex); if (!m) return 0.12;
-  const r = parseInt(m.slice(1,3),16)/255, g = parseInt(m.slice(3,5),16)/255, b = parseInt(m.slice(5,7),16)/255;
-  return 0.2126*r + 0.7152*g + 0.0722*b;
-}
-
-const STAR_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>`;
-const TOMATO_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 6c0-2 2-3 4-3M12 6c0-2-2-3-4-3" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
-
-const meta = m => {
-  const i = imdbV(m.imdb), r = rtV(m.rt);
-  return `<span class="meta2">${m.genre ? `<span class="gen">${esc(m.genre)}</span>` : ''}${i ? `<span class="i" title="IMDb user rating">${STAR_SVG} ${i}</span>` : ''}${r !== null ? `<span class="t" title="Rotten Tomatoes Tomatometer">${TOMATO_SVG} ${r}%</span>` : ''}</span>`;
-};
-
-let db = null, me = null, sample = null, localMode = false;
-let booted = false, vphVal = null;
-let ev = null, evId = null, recs = [], votes = [], unsubs = [], lastWin = null, spinning = false, results = [];
-let filterPerson = null, sortMode = 'added', confirmReset = false;
-
-/* ---------- Theme switcher ---------- */
-const SUN_ICO = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>`;
-const MOON_ICO = `<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>`;
-function effectiveTheme(){
-  const d = document.documentElement.dataset.theme;
-  if (d === 'light' || d === 'dark') return d;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-function syncThemeBtn(){
-  const cur = effectiveTheme();
-  $('#themeIco').innerHTML = cur === 'dark' ? SUN_ICO : MOON_ICO;
-  $('#themeLbl').textContent = cur === 'dark' ? 'Light' : 'Dark';
-  $('#themeBtn').setAttribute('aria-label', cur === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-}
-$('#themeBtn').onclick = () => {
-  const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  store.set('mn-theme', next);
-  syncThemeBtn();
-};
-syncThemeBtn();
-
-/* ---------- Toast ---------- */
-let tt;
-function toast(m){
-  const t = $('#toast');
-  t.textContent = m;
-  t.hidden = false;
-  clearTimeout(tt);
-  tt = setTimeout(() => { t.hidden = true; }, 3200);
-}
-
-/* ---------- Poster generator ---------- */
-function poster(m){
-  const h = hue(m.title || '');
-  const variant = hashStr((m.title || '') + (m.year || '')) % 4;
-  const c = Array.isArray(m.colors) ? m.colors : [];
-  let a = hexOk(c[0]) || `hsl(${h} 48% 22%)`;
-  let b = hexOk(c[1]) || '#fff6ee';
-  const ac = hexOk(c[2]) || `hsl(${(h + 38) % 360} 82% 56%)`;
-  if (hexOk(a) && lum(a) > 0.55) a = `hsl(${h} 46% 22%)`;
-  if (hexOk(b) && lum(b) < 0.45) b = '#fff6ee';
-  const y = /^\d{4}$/.test(String(m.year)) ? m.year : '';
-  return `<div class="poster v${variant}" style="--a:${a};--b:${b};--c:${ac}">
-    <span class="p-art" aria-hidden="true"></span>
-    <span class="p-grain" aria-hidden="true"></span>
-    <div class="poster-top">
-      <span class="g">${esc(m.genre || 'Feature Film').replace(/-/g, '&#8209;')}</span>
-      ${y ? `<span class="y">${y}</span>` : ''}
-    </div>
-    <div class="poster-mid">
-      <b>${esc(m.title)}</b>
-      <span class="p-rule" aria-hidden="true"></span>
-    </div>
-    <span class="d">${m.director ? 'Dir. ' + esc(m.director) : 'Cinema Selection'}</span>
-  </div>`;
-}
-
-/* ---------- Built-in catalog & Local Preview Fallback (outside Claude) ---------- */
-const CATALOG = [
-  { title: "Arrival", year: 2016, director: "Denis Villeneuve", genre: "Sci-Fi, Drama", imdb: 7.9, rt: 94, colors: ["#1d2b36", "#f4efe6", "#d98c4a"] },
-  { title: "Parasite", year: 2019, director: "Bong Joon-ho", genre: "Thriller, Drama", imdb: 8.5, rt: 99, colors: ["#15241e", "#f7f3eb", "#c7a34b"] },
-  { title: "Knives Out", year: 2019, director: "Rian Johnson", genre: "Mystery, Comedy", imdb: 7.9, rt: 97, colors: ["#2e1512", "#faf2e4", "#e3a83b"] },
-  { title: "Get Out", year: 2017, director: "Jordan Peele", genre: "Horror, Mystery", imdb: 7.8, rt: 98, colors: ["#101820", "#f4f1ea", "#d64538"] },
-  { title: "Hereditary", year: 2018, director: "Ari Aster", genre: "Horror, Drama", imdb: 7.3, rt: 90, colors: ["#1f1410", "#f5ebd8", "#c85d28"] },
-  { title: "Midsommar", year: 2019, director: "Ari Aster", genre: "Horror, Mystery", imdb: 7.1, rt: 83, colors: ["#24301f", "#fff9e8", "#f0b936"] },
-  { title: "The Thing", year: 1982, director: "John Carpenter", genre: "Horror, Sci-Fi", imdb: 8.2, rt: 85, colors: ["#0f2233", "#eef7ff", "#4cb8e8"] },
-  { title: "Alien", year: 1979, director: "Ridley Scott", genre: "Horror, Sci-Fi", imdb: 8.5, rt: 93, colors: ["#0d1714", "#eaf7ec", "#63d471"] },
-  { title: "The Shining", year: 1980, director: "Stanley Kubrick", genre: "Horror, Drama", imdb: 8.4, rt: 83, colors: ["#2b110d", "#fff2db", "#e85d24"] },
-  { title: "Scream", year: 1996, director: "Wes Craven", genre: "Horror, Mystery", imdb: 7.4, rt: 81, colors: ["#191018", "#f7f3f5", "#d92638"] },
-  { title: "Everything Everywhere All at Once", year: 2022, director: "Daniel Kwan, Daniel Scheinert", genre: "Sci-Fi, Comedy", imdb: 7.8, rt: 94, colors: ["#24141d", "#fff6ec", "#f29d35"] },
-  { title: "Dune: Part Two", year: 2024, director: "Denis Villeneuve", genre: "Sci-Fi, Adventure", imdb: 8.5, rt: 92, colors: ["#331d0e", "#fdf3e2", "#e88b2e"] },
-  { title: "Interstellar", year: 2014, director: "Christopher Nolan", genre: "Sci-Fi, Drama", imdb: 8.7, rt: 73, colors: ["#101c2b", "#f3f6fa", "#e0a44c"] },
-  { title: "Inception", year: 2010, director: "Christopher Nolan", genre: "Sci-Fi, Action", imdb: 8.8, rt: 87, colors: ["#12212e", "#eef4f8", "#d47938"] },
-  { title: "Blade Runner 2049", year: 2017, director: "Denis Villeneuve", genre: "Sci-Fi, Mystery", imdb: 8.0, rt: 88, colors: ["#2b1710", "#fcefe2", "#eb752f"] },
-  { title: "The Grand Budapest Hotel", year: 2014, director: "Wes Anderson", genre: "Comedy, Adventure", imdb: 8.1, rt: 92, colors: ["#4d1c2b", "#fff5f0", "#f0a3b5"] },
-  { title: "Spider-Man: Into the Spider-Verse", year: 2018, director: "Bob Persichetti, Peter Ramsey", genre: "Animation, Action", imdb: 8.4, rt: 97, colors: ["#241019", "#fff5f0", "#e63547"] },
-  { title: "Spirited Away", year: 2001, director: "Hayao Miyazaki", genre: "Animation, Fantasy", imdb: 8.6, rt: 96, colors: ["#172c30", "#fdf5e6", "#d95645"] },
-  { title: "Mad Max: Fury Road", year: 2015, director: "George Miller", genre: "Action, Sci-Fi", imdb: 8.1, rt: 97, colors: ["#3b1a0c", "#fff3df", "#f2811d"] },
-  { title: "Whiplash", year: 2014, director: "Damien Chazelle", genre: "Drama, Music", imdb: 8.5, rt: 94, colors: ["#24160d", "#fcf4e6", "#e09d2b"] },
-  { title: "La La Land", year: 2016, director: "Damien Chazelle", genre: "Musical, Romance", imdb: 8.0, rt: 91, colors: ["#15213d", "#fff6e5", "#f2c138"] },
-  { title: "Past Lives", year: 2023, director: "Celine Song", genre: "Drama, Romance", imdb: 7.8, rt: 95, colors: ["#1c2733", "#f8f4ee", "#d49a6a"] },
-  { title: "The Holdovers", year: 2023, director: "Alexander Payne", genre: "Comedy, Drama", imdb: 7.9, rt: 97, colors: ["#1d2b24", "#faf3e3", "#d4793b"] },
-  { title: "No Country for Old Men", year: 2007, director: "Joel Coen, Ethan Coen", genre: "Crime, Thriller", imdb: 8.2, rt: 93, colors: ["#2b1f14", "#f7efe0", "#c96c2e"] },
-  { title: "Ex Machina", year: 2014, director: "Alex Garland", genre: "Sci-Fi, Thriller", imdb: 7.7, rt: 92, colors: ["#192124", "#f3f6f7", "#e0483e"] },
-  { title: "The Silence of the Lambs", year: 1991, director: "Jonathan Demme", genre: "Thriller, Crime", imdb: 8.6, rt: 95, colors: ["#1c1914", "#f7f0df", "#c99636"] },
-  { title: "Superbad", year: 2007, director: "Greg Mottola", genre: "Comedy", imdb: 7.6, rt: 88, colors: ["#2e1318", "#fff5ec", "#f0b429"] },
-  { title: "Game Night", year: 2018, director: "John Francis Daley, Jonathan Goldstein", genre: "Comedy, Mystery", imdb: 6.9, rt: 85, colors: ["#17222e", "#f7f3eb", "#e34234"] },
-  { title: "Shaun of the Dead", year: 2004, director: "Edgar Wright", genre: "Comedy, Horror", imdb: 7.9, rt: 92, colors: ["#2b1214", "#fff4ea", "#e0352b"] },
-  { title: "Hot Fuzz", year: 2007, director: "Edgar Wright", genre: "Action, Comedy", imdb: 7.8, rt: 91, colors: ["#142436", "#f5f7fa", "#e89f28"] },
-  { title: "Palm Springs", year: 2020, director: "Max Barbakow", genre: "Comedy, Sci-Fi", imdb: 7.4, rt: 94, colors: ["#1d3336", "#fff6e8", "#f28d52"] },
-  { title: "Sinners", year: 2025, director: "Ryan Coogler", genre: "Horror, Thriller", imdb: 7.8, rt: 97, colors: ["#2a110e", "#fbf0df", "#d95e26"] },
-  { title: "Nosferatu", year: 2024, director: "Robert Eggers", genre: "Horror, Gothic", imdb: 7.3, rt: 84, colors: ["#141b21", "#f0ebe1", "#8ea8bd"] },
-  { title: "The Lighthouse", year: 2019, director: "Robert Eggers", genre: "Drama, Horror", imdb: 7.4, rt: 90, colors: ["#171b1f", "#eff2f5", "#a3b5c4"] },
-  { title: "A Quiet Place", year: 2018, director: "John Krasinski", genre: "Horror, Sci-Fi", imdb: 7.5, rt: 96, colors: ["#1d1613", "#f7eee5", "#c9402e"] },
-  { title: "Nope", year: 2022, director: "Jordan Peele", genre: "Horror, Sci-Fi", imdb: 6.8, rt: 83, colors: ["#132333", "#f5f1e6", "#d9923b"] },
-  { title: "Talk to Me", year: 2022, director: "Danny Philippou, Michael Philippou", genre: "Horror, Thriller", imdb: 7.1, rt: 94, colors: ["#1a1412", "#f6ede4", "#c74c36"] },
-  { title: "Jurassic Park", year: 1993, director: "Steven Spielberg", genre: "Adventure, Sci-Fi", imdb: 8.2, rt: 91, colors: ["#1c2618", "#fdf4dc", "#d93d26"] },
-  { title: "The Matrix", year: 1999, director: "Lana Wachowski, Lilly Wachowski", genre: "Sci-Fi, Action", imdb: 8.7, rt: 83, colors: ["#0c1f14", "#eaf7ec", "#38c966"] },
-  { title: "Pulp Fiction", year: 1994, director: "Quentin Tarantino", genre: "Crime, Drama", imdb: 8.9, rt: 92, colors: ["#2e1312", "#fff4dc", "#f2b824"] },
-  { title: "The Dark Knight", year: 2008, director: "Christopher Nolan", genre: "Action, Crime", imdb: 9.0, rt: 94, colors: ["#121a24", "#f0f4f8", "#d97a2b"] },
-  { title: "Goodfellas", year: 1990, director: "Martin Scorsese", genre: "Crime, Drama", imdb: 8.7, rt: 94, colors: ["#291112", "#faf0e6", "#d9342b"] },
-  { title: "Memories of Murder", year: 2003, director: "Bong Joon-ho", genre: "Crime, Mystery", imdb: 8.1, rt: 95, colors: ["#242117", "#f7f1e1", "#c99942"] },
-  { title: "Portrait of a Lady on Fire", year: 2019, director: "Céline Sciamma", genre: "Drama, Romance", imdb: 8.1, rt: 97, colors: ["#192836", "#fcf3e6", "#e06d38"] },
-  { title: "Ratatouille", year: 2007, director: "Brad Bird", genre: "Animation, Comedy", imdb: 8.1, rt: 96, colors: ["#2e1819", "#fff4e4", "#e38c36"] }
-];
-
-function createLocalDb(){
-  const PREFIX = 'mn-local-db:';
-  const listeners = new Set();
-  const chan = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('mn-local-sync') : null;
-  const load = () => { try { return JSON.parse(store.get(PREFIX + 'root') || '{}'); } catch (e) { return {}; } };
-  const save = data => { store.set(PREFIX + 'root', JSON.stringify(data)); notify(); if (chan) chan.postMessage('sync'); };
-  const notify = () => listeners.forEach(fn => { try { fn(); } catch (e) {} });
-  if (chan) chan.onmessage = notify;
-  window.addEventListener('storage', e => { if (e.key === PREFIX + 'root') notify(); });
-
-  return {
-    doc(path){
-      return {
-        async set(val){ const d = load(); d[path] = val; save(d); },
-        async update(patch){ const d = load(); d[path] = { ...(d[path] || {}), ...patch }; save(d); },
-        async delete(){ const d = load(); delete d[path]; save(d); },
-        onSnapshot(cb){
-          const emit = () => { const d = load(); const exists = Object.prototype.hasOwnProperty.call(d, path); cb({ exists, data: () => d[path], metadata: { fromCache: false } }); };
-          listeners.add(emit); emit();
-          return () => listeners.delete(emit);
-        }
-      };
-    },
-    collection(prefix){
-      const p = prefix.endsWith('/') ? prefix : prefix + '/';
-      return {
-        onSnapshot(cb){
-          const emit = () => {
-            const d = load();
-            const docs = Object.entries(d)
-              .filter(([k]) => k.startsWith(p) && !k.slice(p.length).includes('/'))
-              .map(([k, v]) => ({ id: k.slice(p.length), data: () => v }));
-            cb({ docs });
-          };
-          listeners.add(emit); emit();
-          return () => listeners.delete(emit);
-        }
-      };
-    }
-  };
-}
-
-function createLocalSample(){
-  return {
-    async json(prompt){
-      const m = prompt.match(/search "([^"]+)"/i);
-      const q = (m ? m[1] : '').trim().toLowerCase();
-      await new Promise(r => setTimeout(r, 220));
-      if (!q) return [];
-      const scored = CATALOG.map(film => {
-        const t = film.title.toLowerCase(), g = film.genre.toLowerCase(), dir = film.director.toLowerCase();
-        let score = 0;
-        if (t === q) score = 100;
-        else if (t.startsWith(q)) score = 80;
-        else if (t.includes(q)) score = 60;
-        else if (dir.includes(q) || g.includes(q)) score = 35;
-        else {
-          const words = q.split(/\s+/).filter(Boolean);
-          if (words.every(w => t.includes(w) || g.includes(w) || dir.includes(w))) score = 45;
-        }
-        return { film, score };
-      }).filter(x => x.score > 0).sort((a, b) => b.score - a.score || (b.film.imdb || 0) - (a.film.imdb || 0));
-      return scored.slice(0, 6).map(x => x.film);
-    }
-  };
-}
-
-/* ---------- Home ---------- */
-const pv = () => {
-  $('#pvName').textContent = $('#eName').value.trim() || 'Friday horror night';
-  const v = $('#eVoters').value, p = $('#ePer').value;
-  $('#pvMeta').textContent = `${v} people · ${p} pick${p == 1 ? '' : 's'} each`;
-};
-document.querySelectorAll('.step button[data-t]').forEach(b => b.onclick = () => {
-  const i = $('#' + b.dataset.t);
-  i.value = Math.min(+i.max, Math.max(+i.min, (+i.value || 0) + +b.dataset.d));
-  pv();
-});
-['eName', 'eVoters', 'ePer'].forEach(id => $('#' + id).addEventListener('input', pv));
-
-$('#cf').onsubmit = async e => {
-  e.preventDefault();
-  if (!db) { $('#cMsg').textContent = 'Sign in to Claude to create an event.'; return; }
-  const name = $('#eName').value.trim();
-  const voters = Math.max(2, Math.min(30, +$('#eVoters').value || 2));
-  const perHead = Math.max(1, Math.min(10, +$('#ePer').value || 1));
-  if (!name) return $('#eName').focus();
-  $('#cBtn').disabled = true;
-  const id = Math.random().toString(36).slice(2, 10);
-  try {
-    await db.doc('events/' + id).set({ name, voters, perHead, votesPerHead: Math.min(2, voters), adminId: me, phase: 'collect', winner: null, createdAt: Date.now() });
-    const mine = JSON.parse(store.get('mn-mine') || '[]').filter(x => x.id !== id);
-    mine.unshift({ id, name });
-    store.set('mn-mine', JSON.stringify(mine.slice(0, 12)));
-    location.hash = 'ev-' + id;
-  } catch (err) {
-    $('#cMsg').textContent = 'Could not create the event: ' + (err.message || err);
-  }
-  $('#cBtn').disabled = false;
-};
-
-$('#demoBtn').onclick = async () => {
-  if (!db) return;
-  const id = 'demo' + Math.random().toString(36).slice(2, 6);
-  const now = Date.now();
-  await db.doc('events/' + id).set({
-    name: 'Friday Horror & Thriller Night',
-    voters: 4,
-    perHead: 2,
-    votesPerHead: 2,
-    adminId: me,
-    phase: 'collect',
-    winner: null,
-    createdAt: now
-  });
-  const seed = [
-    { ...CATALOG[3], by: 'Priya', byId: 'friend-1', at: now - 50000 },
-    { ...CATALOG[6], by: 'Priya', byId: 'friend-1', at: now - 45000 },
-    { ...CATALOG[1], by: 'Marcus', byId: 'friend-2', at: now - 40000 },
-    { ...CATALOG[4], by: 'Marcus', byId: 'friend-2', at: now - 35000 },
-    { ...CATALOG[2], by: 'Elena', byId: 'friend-3', at: now - 30000 },
-    { ...CATALOG[0], by: 'Elena', byId: 'friend-3', at: now - 25000 }
-  ];
-  for (let i = 0; i < seed.length; i++) {
-    await db.doc(`events/${id}/recs/r${i}`).set(seed[i]);
-  }
-  const mine = JSON.parse(store.get('mn-mine') || '[]').filter(x => x.id !== id);
-  mine.unshift({ id, name: 'Friday Horror & Thriller Night' });
-  store.set('mn-mine', JSON.stringify(mine.slice(0, 12)));
-  location.hash = 'ev-' + id;
-};
-
-function showMine(){
-  const mine = JSON.parse(store.get('mn-mine') || '[]');
-  $('#mine').hidden = !mine.length;
-  $('#mineList').innerHTML = mine.map(m => `<a class="mine-stub" href="#ev-${esc(m.id)}"><span>${esc(m.name)}</span><span class="arr" aria-hidden="true">→</span></a>`).join('');
-}
-
-/* ---------- Event ---------- */
-const isHost = () => ev && me && ev.adminId === me;
-const whoName = () => $('#who').value.trim();
-const people = () => {
-  const m = new Map();
-  for (const r of recs) {
-    const k = key(r.by);
-    if (!m.has(k)) m.set(k, { key: k, name: r.by, n: 0 });
-    m.get(k).n++;
-  }
-  return [...m.values()];
-};
-const linkFor = () => (localMode ? location.href.split('#')[0] : (BASE || location.href.split('#')[0])) + '#ev-' + evId;
-
-function stop(){
-  unsubs.forEach(u => { try { u(); } catch (e) {} });
-  unsubs = []; ev = null; recs = []; votes = []; lastWin = null; filterPerson = null; confirmReset = false;
-}
-
-function openEvent(id){
-  stop(); evId = id;
-  $('#vHome').hidden = true;
-  $('#vEvent').hidden = false;
-  $('#newEvLink').hidden = false;
-  window.scrollTo(0, 0);
-  $('#evName').textContent = 'Loading…';
-  $('#evMeta').textContent = '';
-  $('#who').value = store.get('mn-name') || '';
-  $('#stubSerial').textContent = 'NO. ' + id.slice(-4).toUpperCase();
-  $('#results').innerHTML = '';
-  $('#manual').hidden = true;
-  $('#q').value = '';
-  if (!db) {
-    $('#evName').textContent = booted ? 'Sign in to Claude to join' : 'Loading…';
-    return;
-  }
-  const t = setTimeout(() => { if (!ev) $('#evMeta').textContent = 'Still loading… check your connection.'; }, 10000);
-  unsubs.push(db.doc('events/' + id).onSnapshot(s => {
-    if (!s.exists) {
-      if (!(s.metadata && s.metadata.fromCache)) {
-        clearTimeout(t);
-        $('#evName').textContent = 'Event not found';
-        $('#evMeta').textContent = 'Check the link, or ask the host for a new one.';
-      }
-      return;
-    }
-    clearTimeout(t);
-    ev = s.data();
-    render();
-  }, err => {
-    clearTimeout(t);
-    $('#evMeta').textContent = 'Could not load this event: ' + (err.message || err);
-  }));
-  unsubs.push(db.collection(`events/${id}/recs`).onSnapshot(s => {
-    recs = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at || 0) - (b.at || 0));
-    render();
-  }, () => {}));
-  unsubs.push(db.collection(`events/${id}/votes`).onSnapshot(s => {
-    votes = s.docs.map(d => ({ id: d.id, ...d.data() }));
-    render();
-  }, () => {}));
-}
-
-function sortedRecs(list, counts, showT){
-  const arr = [...list];
-  if (showT && sortMode === 'added') {
-    arr.sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0) || (a.at || 0) - (b.at || 0));
-    return arr;
-  }
-  if (sortMode === 'imdb') arr.sort((a, b) => (Number(b.imdb) || -1) - (Number(a.imdb) || -1));
-  else if (sortMode === 'rt') arr.sort((a, b) => (b.rt ?? -1) - (a.rt ?? -1));
-  else if (sortMode === 'year') arr.sort((a, b) => (b.year || 0) - (a.year || 0));
-  else if (sortMode === 'title') arr.sort((a, b) => String(a.title).localeCompare(String(b.title)));
-  return arr;
-}
-
-function render(){
-  if (!ev) return;
-  const ps = people(), done = ps.filter(p => p.n >= ev.perHead).length;
-  const total = ev.voters * ev.perHead;
-  const activeVoters = votes.filter(v => (v.picks || []).length).length;
-  const pct = Math.min(100, Math.round(ev.phase === 'vote' ? (activeVoters / ev.voters) * 100 : (recs.length / total) * 100));
-
-  const winMovie = ev.winner ? (recs.find(r => r.id === ev.winner.id) || ev.winner.movie) : null;
-  const freshSpin = !!(ev.winner && winMovie && !spinning && lastWin !== ev.winner.at && Date.now() - ev.winner.at < 15000 && lastWin !== null && ev.winner.method === 'random');
-  const hideWinNow = spinning || freshSpin;
-
-  $('#evName').textContent = ev.name;
-  $('#evPhase').textContent = ev.phase === 'vote' ? 'Voting is open' : hideWinNow ? 'Drawing tonight’s feature' : ev.winner ? "Tonight's feature" : 'Now collecting picks';
-  $('#evMeta').textContent = `${ev.voters} people · ${ev.perHead} pick${ev.perHead == 1 ? '' : 's'} each`;
-  $('#evProg').textContent = ev.phase === 'vote'
-    ? `${activeVoters} of ${ev.voters} people have voted`
-    : `${done} of ${ev.voters} people finished · ${recs.length} of ${total} movies in`;
-  $('#evPct').textContent = pct + '%';
-  $('#evTrack').style.width = pct + '%';
-  $('#invite').hidden = !isHost();
-  $('#invLink').textContent = linkFor();
-
-  const n = whoName(), mineN = recs.filter(r => key(r.by) === key(n)).length, open = ev.phase === 'collect' && !ev.winner;
-  $('#pickBand').hidden = !open && ev.phase !== 'vote';
-  $('#sf').hidden = $('#results').hidden = !open;
-  $('#manual').hidden = !open || !$('#manual').innerHTML;
-  $('#pickH').textContent = ev.phase === 'vote' ? 'Cast your votes on the poster wall below' : 'Find a movie to recommend';
-
-  const myVote = votes.find(v => v.id === voteKey(n));
-  const usedV = (myVote?.picks || []).length;
-  const totalPips = ev.phase === 'vote' ? ev.votesPerHead : ev.perHead;
-  const usedPips = !n ? 0 : ev.phase === 'vote' ? usedV : Math.min(mineN, ev.perHead);
-  $('#left').textContent = !n
-    ? 'Enter your name on your ticket to start.'
-    : ev.phase === 'vote'
-      ? `${usedV} of ${ev.votesPerHead} vote${ev.votesPerHead == 1 ? '' : 's'} cast`
-      : mineN >= ev.perHead
-        ? `All ${ev.perHead} pick${ev.perHead == 1 ? '' : 's'} pinned. Thanks, ${n}!`
-        : `${ev.perHead - mineN} of ${ev.perHead} pick${ev.perHead == 1 ? '' : 's'} remaining`;
-  $('#pips').innerHTML = n && totalPips <= 10
-    ? Array.from({ length: totalPips }, (_, i) => `<span class="pip${i < usedPips ? ' used' : ''}"></span>`).join('')
-    : '';
-  $('#sMsg').hidden = ev.phase === 'vote';
-
-  if (filterPerson && !ps.some(p => p.key === filterPerson)) filterPerson = null;
-  $('#people').innerHTML = ps.length
-    ? `<button type="button" class="pchip${!filterPerson ? ' active' : ''}" data-filter="">All <span class="cnt">${recs.length}</span></button>` +
-      ps.map(p => `<button type="button" class="pchip${p.n >= ev.perHead ? ' ok' : ''}${filterPerson === p.key ? ' active' : ''}" data-filter="${esc(p.key)}">${esc(p.name)} <span class="cnt">${p.n}/${ev.perHead}</span></button>`).join('')
-    : '';
-
-  const counts = tally(), max = Math.max(1, ...Object.values(counts));
-  const showT = ev.winner && ev.winner.method === 'vote';
-  const winId = hideWinNow ? null : (ev.winner && ev.winner.id);
-  $('#wallTools').hidden = recs.length < 2;
-  $('#wallH').textContent = recs.length ? `Recommendations (${recs.length})` : 'Recommendations';
-
-  const visible = sortedRecs(filterPerson ? recs.filter(r => key(r.by) === filterPerson) : recs, counts, showT);
-  $('#wall').innerHTML = visible.length ? visible.map(r => {
-    const mineV = (myVote?.picks || []).includes(r.id);
-    const canX = open && (isHost() || r.byId === me);
-    const isWin = r.id === winId;
-    const vc = counts[r.id] || 0;
-    return `<article class="rec${isWin ? ' win' : ''}">
-      ${isWin ? `<span class="win-ribbon">Winner</span>` : ''}
-      ${poster(r)}
-      <div class="cap"><strong>${esc(r.title)}</strong>${r.year ? `<span class="mut mono sm">${esc(r.year)}</span>` : ''}</div>
-      ${meta(r)}
-      <div class="from"><span>by</span><span class="who-tag">${esc(r.by)}</span>${canX ? `<button type="button" class="x" data-del="${esc(r.id)}">Remove</button>` : ''}</div>
-      ${ev.phase === 'vote' ? `<button type="button" class="vote${mineV ? ' on' : ''}" data-vote="${esc(r.id)}" aria-pressed="${mineV}">${mineV ? '✓ Voted' : 'Vote for this'}</button>` : ''}
-      ${showT ? `<div class="tally-wrap"><div class="tally" title="${vc} votes"><i style="width:${(vc / max) * 100}%"></i></div><div class="sm mut mono">${vc} vote${vc == 1 ? '' : 's'}</div></div>` : ''}
-    </article>`;
-  }).join('') : `<div class="empty">
-    <span class="empty-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg>
-    </span>
-    <strong>The poster wall is empty</strong>
-    <span class="sm">Search for a film above to pin the first recommendation, then share the invite link.</span>
-  </div>`;
-
-  renderHost(done);
-  if (ev.winner && !spinning) {
-    if (winMovie && lastWin !== ev.winner.at) {
-      lastWin = ev.winner.at;
-      freshSpin ? reel(winMovie) : showWin(winMovie);
-    }
-  } else if (!ev.winner) {
-    $('#stage').hidden = true;
-    lastWin = lastWin ?? 0;
-  }
-}
-
-function showWin(w){
-  $('#stage').hidden = false;
-  const counts = tally(), vc = counts[w.id] || 0;
-  const sub = ev.winner.method === 'vote'
-    ? (ev.winner.tie ? `Won a tie-breaker draw with ${vc} vote${vc == 1 ? '' : 's'}.` : `Won the group vote with ${vc} vote${vc == 1 ? '' : 's'}.`)
-    : 'Selected by random reel draw.';
-  $('#stageIn').innerHTML = `
-    <div class="stage-kicker win-reveal">${ev.winner.method === 'vote' ? '★ The Vote Is In ★' : '★ Tonight’s Feature ★'}</div>
-    <div class="stage-poster-frame win-reveal">${poster(w)}</div>
-    <h2 class="win-reveal">${esc(w.title)}${w.year ? ' (' + esc(w.year) + ')' : ''}</h2>
-    ${meta(w)}
-    <div class="from"><span>recommended by</span><span class="who-tag">${esc(w.by)}</span></div>
-    <div class="stage-sub">${esc(sub)}</div>`;
-}
-
-function reel(w){
-  const pool = recs.length ? recs : [w];
-  spinning = true;
-  $('#stage').hidden = false;
-  const box = $('#stageIn');
-  box.classList.add('reel');
-  const steps = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 22;
-  let i = 0;
-  const tick = () => {
-    if (i >= steps) {
-      box.classList.remove('reel');
-      spinning = false;
-      render();
-      showWin(w);
-      $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    const r = pool[(i * 7 + 3) % pool.length];
-    box.innerHTML = `
-      <div class="stage-kicker">Rolling the 35mm reel…</div>
-      <div class="stage-poster-frame">${poster(r)}</div>
-      <h2>${esc(r.title)}</h2>`;
-    i++;
-    setTimeout(tick, 58 + i * i * 1.55);
-  };
-  $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  tick();
-}
-
-function tally(){
-  const c = {};
-  for (const v of votes) for (const id of v.picks || []) c[id] = (c[id] || 0) + 1;
-  return c;
-}
-const voteKey = n => 'v-' + key(n).replace(/[^a-z0-9]+/g, '-').slice(0, 40);
-
-function renderHost(done){
-  $('#hostBand').hidden = !isHost();
-  if (!isHost()) return;
-  const allIn = done >= ev.voters, hasRecs = recs.length > 0;
-  let msg, acts = '', badge = 'Collecting picks';
-  if (ev.winner) {
-    badge = 'Feature selected';
-    msg = 'Tonight’s movie is locked in. Reopen picks anytime—all recommendations stay on the wall.';
-    acts = confirmReset
-      ? `<button type="button" class="btn yel" data-h="reset-ok">Confirm start over</button><button type="button" class="btn alt" data-h="reset-no">Keep winner</button>`
-      : `<button type="button" class="btn alt" data-h="reset">Start over</button>`;
-  } else if (ev.phase === 'vote') {
-    badge = 'Voting live';
-    const votedN = votes.filter(v => (v.picks || []).length).length;
-    msg = `${votedN} of ${ev.voters} people have voted (up to ${ev.votesPerHead} vote${ev.votesPerHead == 1 ? '' : 's'} each). Close the vote to reveal the winner; ties are broken at random.`;
-    acts = `<button type="button" class="btn yel" data-h="close">Close vote &amp; reveal</button>
-      ${confirmReset
-        ? `<button type="button" class="btn" data-h="reset-ok">Confirm cancel vote</button><button type="button" class="btn alt" data-h="reset-no">Keep voting</button>`
-        : `<button type="button" class="btn alt" data-h="reset">Cancel vote</button>`}`;
-  } else {
-    badge = allIn ? 'Ready to pick' : 'Collecting picks';
-    msg = allIn
-      ? `Everyone's in: ${recs.length} movies from ${done} people. Spin the reel for a random winner or open a vote.`
-      : `Waiting on picks: ${done} of ${ev.voters} people finished. You can draw or open a vote early whenever you're ready.`;
-    const curVph = vphVal ?? Math.max(1, Math.min(ev.votesPerHead || 2, Math.max(1, recs.length)));
-    acts = `<button type="button" class="btn yel" data-h="spin" ${hasRecs ? '' : 'disabled'}>Draw at random</button>
-      <span class="acts-or">or</span>
-      <div class="booth-vote-ctrl">
-        <span class="booth-vote-lbl">Votes each</span>
-        <div class="step" title="Votes per person">
-          <button type="button" data-h="vm" aria-label="Fewer votes">−</button>
-          <input id="vph" type="number" min="1" max="10" value="${curVph}" aria-label="Votes per person">
-          <button type="button" data-h="vp" aria-label="More votes">+</button>
-        </div>
-        <button type="button" class="btn" data-h="vote" ${recs.length > 1 ? '' : 'disabled'}>Start a vote</button>
-      </div>`;
-  }
-  $('#boothBadge').textContent = badge;
-  $('#hostMsg').textContent = msg;
-  const keep = document.activeElement && document.activeElement.id === 'vph';
-  if (!keep) $('#hostActs').innerHTML = acts;
-}
-
-async function addMovie(m){
-  const n = whoName();
-  if (!n) { toast('Enter your name on the ticket first.'); $('#who').focus(); return; }
-  if (!(ev.phase === 'collect' && !ev.winner)) return toast('Picks are closed for this event.');
-  if (recs.filter(r => key(r.by) === key(n)).length >= ev.perHead) return toast(`You've used all ${ev.perHead} picks. Remove one to swap it.`);
-  const dup = recs.find(r => key(r.title) === key(m.title) && String(r.year || '') === String(m.year || ''));
-  if (dup) return toast(`${dup.by} already recommended ${dup.title}.`);
-  const rid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const doc = {
-    title: String(m.title).slice(0, 120),
-    year: /^\d{4}$/.test(String(m.year)) ? +m.year : null,
-    director: String(m.director || '').slice(0, 80),
-    genre: String(m.genre || '').slice(0, 40),
-    imdb: imdbV(m.imdb) ? +imdbV(m.imdb) : null,
-    rt: rtV(m.rt),
-    colors: (m.colors || []).map(hexOk).filter(Boolean).slice(0, 3),
-    by: n,
-    byId: me,
-    at: Date.now()
-  };
-  try {
-    await db.doc(`events/${evId}/recs/${rid}`).set(doc);
-    toast(`Pinned “${doc.title}” for ${n}.`);
-    $('#q').value = '';
-    $('#results').innerHTML = '';
-    $('#manual').hidden = true;
-    $('#sMsg').textContent = 'Type another title or scroll down to see the wall.';
-  } catch (e) {
-    toast('Could not add it: ' + (e.message || e));
-  }
-}
-
-/* ---------- Search ---------- */
-async function ask(prompt, signal){
-  if (typeof sample.json === 'function') return sample.json(prompt, { modelTier: 'quick', signal });
-  const r = await sample(prompt, { modelTier: 'quick', signal });
-  const t = r.text || '';
-  return JSON.parse(t.slice(t.indexOf('['), t.lastIndexOf(']') + 1) || '[]');
-}
-let ctrl, deb;
-async function search(q){
-  q = q.trim();
-  if (q.length < 2) return;
-  manualFor(q);
-  if (!sample) {
-    $('#sMsg').textContent = 'Movie search is not available here, so add the title as typed.';
-    return;
-  }
-  ctrl?.abort();
-  ctrl = new AbortController();
-  const my = ctrl;
-  $('#sMsg').innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Searching for “${esc(q)}”…</span>`;
-  try {
-    const v = await ask(`You are a film catalogue. List up to 6 real films (released or announced) whose title best matches the search "${q.replace(/"/g, "'")}". Most likely match first. Include remakes or films sharing the title as separate entries with their own year. Reply with JSON only: an array of {"title": string, "year": number, "director": string, "genre": its main genres, up to three, comma-separated, "imdb": its IMDb user rating out of 10 as a number with one decimal, "rt": its Rotten Tomatoes Tomatometer score as an integer percentage (no % sign). Give imdb or rt only when you are fairly confident of it, otherwise null. Also "colors": [three hex colours for a poster in the film's mood: a dark background, a light text colour, a vivid accent]}. Reply [] if nothing matches.`, my.signal);
-    if (my !== ctrl) return;
-    results = (Array.isArray(v) ? v : (v && v.movies) || []).filter(m => m && m.title).slice(0, 6);
-    $('#sMsg').textContent = results.length
-      ? 'Tap a poster to pin it as your pick.'
-      : `No matches found for “${q}”. You can still add it as typed below.`;
-    $('#results').innerHTML = results.map((m, i) =>
-      `<button type="button" class="res" data-i="${i}">${poster(m)}<span class="cap"><strong>${esc(m.title)}</strong><span class="mut mono sm">${esc(m.year || '')}</span></span>${meta(m)}</button>`
-    ).join('');
-  } catch (e) {
-    if (e && e.name === 'AbortError') return;
-    if (e && e.code === 'not_granted') {
-      sample = null;
-      $('#sMsg').textContent = 'Movie search was not allowed, so add the title as typed.';
-      return;
-    }
-    $('#sMsg').textContent = e && e.code === 'rate_limited'
-      ? 'Search is busy. Wait a moment, or add the title as typed.'
-      : 'Search failed. Try again, or add the title as typed.';
-  }
-}
-
-function manualFor(q){
-  const m = q.match(/^(.*?)\s*\(?((?:19|20)\d{2})\)?$/);
-  const t = (m ? m[1] : q).trim() || q, y = m ? m[2] : '';
-  $('#manual').innerHTML = `<button type="button" class="btn alt sm-btn" id="addTyped">Add “${esc(t)}${y ? ' (' + esc(y) + ')' : ''}” as typed</button>`;
-  $('#manual').hidden = false;
-  $('#addTyped').onclick = () => addMovie({ title: t, year: y });
-}
-
-$('#sf').onsubmit = e => { e.preventDefault(); clearTimeout(deb); search($('#q').value); };
-$('#q').addEventListener('input', () => {
-  clearTimeout(deb);
-  const v = $('#q').value;
-  if (v.trim().length >= 3) deb = setTimeout(() => search(v), localMode ? 280 : 800);
-});
-$('#results').addEventListener('click', e => {
-  const b = e.target.closest('[data-i]');
-  if (b) addMovie(results[+b.dataset.i]);
-});
-$('#who').addEventListener('input', () => { store.set('mn-name', whoName()); render(); });
-
-$('#sortSel').addEventListener('change', e => { sortMode = e.target.value; render(); });
-$('#people').addEventListener('click', e => {
-  const btn = e.target.closest('[data-filter]');
-  if (!btn) return;
-  const val = btn.dataset.filter || null;
-  filterPerson = filterPerson === val ? null : val;
-  render();
-});
-
-$('#wall').addEventListener('click', async e => {
-  const d = e.target.closest('[data-del]'), v = e.target.closest('[data-vote]');
-  if (d) {
-    try { await db.doc(`events/${evId}/recs/${d.dataset.del}`).delete(); toast('Removed pick.'); }
-    catch (err) { toast('Could not remove it.'); }
-  }
-  if (v) {
-    const n = whoName();
-    if (!n) { toast('Enter your name on the ticket above to vote.'); $('#who').focus(); return; }
-    const k = voteKey(n);
-    const cur = (votes.find(x => x.id === k)?.picks || []).filter(id => recs.some(r => r.id === id));
-    const id = v.dataset.vote;
-    const next = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id];
-    if (next.length > ev.votesPerHead) return toast(`You have ${ev.votesPerHead} vote${ev.votesPerHead == 1 ? '' : 's'}. Unvote one first.`);
-    try { await db.doc(`events/${evId}/votes/${k}`).set({ name: n, byId: me, picks: next, at: Date.now() }); }
-    catch (err) { toast('Could not save your vote.'); }
-  }
-});
-
-$('#hostActs').addEventListener('click', async e => {
-  const b = e.target.closest('[data-h]');
-  if (!b || !isHost()) return;
-  const h = b.dataset.h, ref = db.doc('events/' + evId);
-  const pick = a => a[crypto.getRandomValues(new Uint32Array(1))[0] % a.length];
-  try {
-    if (h === 'vm' || h === 'vp') {
-      const i = $('#vph');
-      i.value = vphVal = Math.max(1, Math.min(10, (+i.value || 1) + (h === 'vp' ? 1 : -1)));
-      return;
-    }
-    if (h === 'spin') {
-      const w = pick(recs);
-      lastWin = -1;
-      await ref.update({ winner: { id: w.id, movie: w, method: 'random', at: Date.now() }, phase: 'done' });
-    }
-    if (h === 'vote') {
-      confirmReset = false;
-      await ref.update({ phase: 'vote', votesPerHead: Math.max(1, Math.min(10, +$('#vph').value || 1)) });
-    }
-    if (h === 'close') {
-      const c = tally(), top = Math.max(0, ...Object.values(c));
-      if (!top) return toast('No votes yet.');
-      const tied = recs.filter(r => c[r.id] === top), w = pick(tied);
-      confirmReset = false;
-      await ref.update({ winner: { id: w.id, movie: w, method: 'vote', tie: tied.length > 1, at: Date.now() }, phase: 'done' });
-      if (tied.length > 1) toast(`${tied.length} films tied on ${top} votes; one was drawn at random.`);
-    }
-    if (h === 'reset') { confirmReset = true; renderHost(people().filter(p => p.n >= ev.perHead).length); }
-    if (h === 'reset-no') { confirmReset = false; renderHost(people().filter(p => p.n >= ev.perHead).length); }
-    if (h === 'reset-ok') {
-      confirmReset = false;
-      await ref.update({ phase: 'collect', winner: null });
-      for (const v of votes) await db.doc(`events/${evId}/votes/${v.id}`).delete();
-      toast('Reopened picks; recommendations kept.');
-    }
-  } catch (err) {
-    toast('That did not work: ' + (err.message || err));
-  }
-});
-$('#hostActs').addEventListener('input', e => { if (e.target.id === 'vph') vphVal = +e.target.value || 1; });
-
-$('#copyBtn').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(linkFor());
-    toast('Invite link copied. Send it to your friends.');
-  } catch (e) {
-    toast('Copy was blocked; select the link and copy it.');
-  }
-};
-
-/* ---------- Routing ---------- */
-function route(){
-  const m = location.hash.match(/^#ev-([a-z0-9]{4,16})$/);
-  if (m) {
-    if (m[1] !== evId) openEvent(m[1]);
-  } else {
-    stop();
-    evId = null;
-    $('#vEvent').hidden = true;
-    $('#vHome').hidden = false;
-    $('#newEvLink').hidden = true;
-    showMine();
-  }
-}
-window.addEventListener('hashchange', route);
-pv();
-route();
-
-/* ---------- Boot (Claude artifact primary, local preview fallback) ---------- */
-(async () => {
-  const pill = $('#connPill');
-  if (typeof claude !== 'undefined' && typeof claude.use === 'function') {
-    const [d, u, s] = await Promise.all([claude.use('db'), claude.use('user'), claude.use('sample')]);
-    db = d; sample = s; booted = true;
-    try { me = u ? await u.id() : null; } catch (e) { me = null; }
-    if (!me) {
-      me = store.get('mn-me') || 'local-' + Math.random().toString(36).slice(2, 10);
-      store.set('mn-me', me);
-    }
-    pill.classList.add(db ? 'live' : 'off');
-    $('#conn').textContent = db ? 'Connected' : 'Offline: sign in to Claude';
-  } else {
-    localMode = true;
-    db = createLocalDb();
-    sample = createLocalSample();
-    booted = true;
-    me = store.get('mn-me') || 'local-' + Math.random().toString(36).slice(2, 10);
-    store.set('mn-me', me);
-    pill.classList.add('live');
-    $('#conn').textContent = 'Local preview';
-    $('#demoBtn').hidden = false;
-  }
-  if (evId) { const id = evId; evId = null; openEvent(id); }
-})();
-}
-</script>
+<script type="module" src="./app.bundle.js"></script>
 </body>
 </html>

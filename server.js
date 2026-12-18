@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 
-/* Curated fallback & rating enrichment catalog */
+/* Curated rating & metadata enrichment catalog + offline fallback */
 const CATALOG = [
   { title: "Arrival", year: 2016, director: "Denis Villeneuve", genre: "Sci-Fi, Drama", imdb: 7.9, rt: 94, colors: ["#1d2b36", "#f4efe6", "#d98c4a"] },
   { title: "Parasite", year: 2019, director: "Bong Joon-ho", genre: "Thriller, Drama", imdb: 8.5, rt: 99, colors: ["#15241e", "#f7f3eb", "#c7a34b"] },
@@ -78,8 +78,139 @@ function searchCatalog(q) {
     .map(x => ({ ...x.film, posterUrl: '' }));
 }
 
+function resizeImdbPoster(url) {
+  const s = String(url || '').trim();
+  if (!s.startsWith('https://')) return '';
+  return s.replace(/\._V1_\.(jpg|png|webp)$/i, '._V1_UX420_.$1').slice(0, 500);
+}
+
+async function searchImdb(raw) {
+  const cleaned = raw.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').trim();
+  if (!cleaned) return [];
+  const first = cleaned.replace(/[^a-z0-9]/g, '')[0] || 'a';
+  const slug = encodeURIComponent(cleaned.slice(0, 40));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const url = `https://v3.sg.media-imdb.com/suggestion/${first}/${slug}.json`;
+    const resp = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'Accept': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (compatible; MovieNightPicker/2.1)'
+      }
+    });
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    const items = (data.d || []).filter(item =>
+      item && typeof item.id === 'string' && item.id.startsWith('tt') && item.l
+    );
+
+    /* Prioritize feature films & TV movies over series/shorts */
+    const rankType = qid => {
+      if (qid === 'movie') return 0;
+      if (qid === 'tvMovie') return 1;
+      if (qid === 'short' || qid === 'video') return 2;
+      if (qid === 'tvSeries' || qid === 'tvMiniSeries') return 3;
+      return 4;
+    };
+    items.sort((a, b) => rankType(a.qid) - rankType(b.qid));
+
+    const seen = new Set();
+    const out = [];
+    for (const item of items) {
+      const title = String(item.l).trim();
+      const year = Number.isInteger(item.y) && item.y >= 1888 && item.y <= 2100 ? item.y : null;
+      const dedupeKey = `${norm(title)}:${year || ''}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+
+      const enriched = catalogMap.get(dedupeKey) || null;
+      const kindLabel = item.qid === 'tvSeries' ? 'TV Series'
+        : item.qid === 'tvMiniSeries' ? 'Mini-Series'
+        : item.qid === 'tvMovie' ? 'TV Movie'
+        : item.qid === 'short' ? 'Short Film'
+        : 'Feature Film';
+
+      out.push({
+        title: title.slice(0, 120),
+        year,
+        director: String(enriched?.director || item.s || '').slice(0, 100),
+        genre: String(enriched?.genre || kindLabel).slice(0, 80),
+        imdb: enriched?.imdb ?? null,
+        rt: enriched?.rt ?? null,
+        posterUrl: resizeImdbPoster(item.i?.imageUrl),
+        colors: enriched?.colors || []
+      });
+      if (out.length >= 6) break;
+    }
+    return out;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function searchItunes(raw) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  try {
+    const url = `https://itunes.apple.com/search?media=movie&entity=movie&limit=8&term=${encodeURIComponent(raw)}`;
+    const resp = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'Accept': 'application/json', 'User-Agent': 'MovieNightPicker/2.1' }
+    });
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    const seen = new Set();
+    const out = [];
+    for (const item of data.results || []) {
+      const title = String(item.trackName || '').trim();
+      if (!title) continue;
+      const yearMatch = String(item.releaseDate || '').match(/^(\d{4})/);
+      const year = yearMatch ? Number(yearMatch[1]) : null;
+      const dedupeKey = `${norm(title)}:${year || ''}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+
+      const enriched = catalogMap.get(dedupeKey) || null;
+      const rawArt = String(item.artworkUrl100 || '');
+      const posterUrl = rawArt.startsWith('https://')
+        ? rawArt.replace(/100x100bb\.(jpg|png|webp)$/i, '600x600bb.$1')
+        : '';
+
+      out.push({
+        title: title.slice(0, 120),
+        year,
+        director: String(item.artistName || enriched?.director || '').slice(0, 100),
+        genre: String(enriched?.genre || item.primaryGenreName || '').slice(0, 80),
+        imdb: enriched?.imdb ?? null,
+        rt: enriched?.rt ?? null,
+        posterUrl: posterUrl.slice(0, 500),
+        colors: enriched?.colors || []
+      });
+      if (out.length >= 6) break;
+    }
+    return out;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* Simple in-memory search cache (5 minutes) */
 const searchCache = new Map();
+
+/* Enable CORS on API routes so movies.pateltales.com (GitHub Pages) can query live search */
+app.use('/api', (req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 
 app.get('/api/movies/search', async (req, res) => {
   const raw = String(req.query.q || '').trim().slice(0, 80);
@@ -91,53 +222,11 @@ app.get('/api/movies/search', async (req, res) => {
     return res.json({ movies: cached.movies });
   }
 
-  let liveMovies = [];
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
-    const url = `https://itunes.apple.com/search?media=movie&entity=movie&limit=8&term=${encodeURIComponent(raw)}`;
-    const upstream = await fetch(url, {
-      signal: controller.signal,
-      headers: { 'Accept': 'application/json', 'User-Agent': 'MovieNightPicker/2.0' }
-    });
-    clearTimeout(timer);
-    if (upstream.ok) {
-      const data = await upstream.json();
-      const seen = new Set();
-      for (const item of data.results || []) {
-        const title = String(item.trackName || '').trim();
-        if (!title) continue;
-        const yearMatch = String(item.releaseDate || '').match(/^(\d{4})/);
-        const year = yearMatch ? Number(yearMatch[1]) : null;
-        const dedupeKey = `${norm(title)}:${year || ''}`;
-        if (seen.has(dedupeKey)) continue;
-        seen.add(dedupeKey);
+  let movies = await searchImdb(raw);
+  if (!movies.length) movies = await searchItunes(raw);
+  if (!movies.length) movies = searchCatalog(raw);
 
-        const enriched = catalogMap.get(dedupeKey) || null;
-        const rawArt = String(item.artworkUrl100 || '');
-        const posterUrl = rawArt.startsWith('https://')
-          ? rawArt.replace(/100x100bb\.(jpg|png|webp)$/i, '600x600bb.$1')
-          : '';
-
-        liveMovies.push({
-          title: title.slice(0, 120),
-          year,
-          director: String(item.artistName || enriched?.director || '').slice(0, 100),
-          genre: String(enriched?.genre || item.primaryGenreName || '').slice(0, 80),
-          imdb: enriched?.imdb ?? null,
-          rt: enriched?.rt ?? null,
-          posterUrl: posterUrl.slice(0, 500),
-          colors: enriched?.colors || []
-        });
-        if (liveMovies.length >= 6) break;
-      }
-    }
-  } catch {
-    /* Fall back cleanly to local catalog */
-  }
-
-  const movies = liveMovies.length ? liveMovies : searchCatalog(raw);
-  if (searchCache.size > 200) searchCache.clear();
+  if (searchCache.size > 300) searchCache.clear();
   searchCache.set(cacheKey, { at: Date.now(), movies });
   res.json({ movies });
 });

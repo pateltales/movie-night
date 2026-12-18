@@ -1,11 +1,11 @@
 {
   "name": "movie-night-picker",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Shared movie-night picker with real-time recommendations, voting, and 35mm reel draw.",
   "scripts": {
-    "build": "esbuild src/app.js --bundle --format=esm --minify --outfile=public/app.bundle.js",
+    "build": "esbuild src/app.js --bundle --format=esm --minify --outfile=public/app.bundle.js && cp public/app.bundle.js app.bundle.js && cp public/index.html index.html",
     "start": "node server.js"
   },
   "dependencies": {
